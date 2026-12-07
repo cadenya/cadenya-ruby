@@ -99,6 +99,62 @@ RSpec.describe "client.objectives" do
     end
   end
 
+  describe "#list_elicitations" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ObjectiveService_ListObjectiveElicitations") do
+        result = client.objectives.list_elicitations("sample", workspace_id: "sample", limit: 1, cursor: "sample", tool_call_id: "sample", state: "OBJECTIVE_ELICITATION_STATE_CREATED")
+        items = result.to_a
+        expect(items.length).to eq(2)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/objectives/sample/elicitations")
+          .with(query: hash_including({}))
+          .to_return(status: 200, body: "{\"items\":[{\"data\":{\"message\":\"sample\",\"mode\":\"ELICITATION_MODE_FORM\",\"requestKey\":\"sample\",\"toolCallId\":\"sample\",\"turnSequence\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"state\":\"OBJECTIVE_ELICITATION_STATE_CREATED\"}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
+        client.objectives.list_elicitations("sample", limit: 1, cursor: "sample", tool_call_id: "sample", state: "OBJECTIVE_ELICITATION_STATE_CREATED")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#retrieve_elicitation" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ObjectiveService_GetObjectiveElicitation") do
+        result = client.objectives.retrieve_elicitation("sample", workspace_id: "sample", elicitation_id: "sample")
+        expect(result).to be_a(Cadenya::Types::ObjectiveElicitation)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/objectives/sample/elicitations/sample")
+          .to_return(status: 200, body: "{\"data\":{\"message\":\"sample\",\"mode\":\"ELICITATION_MODE_FORM\",\"requestKey\":\"sample\",\"toolCallId\":\"sample\",\"turnSequence\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"state\":\"OBJECTIVE_ELICITATION_STATE_CREATED\"}", headers: { "Content-Type" => "application/json" })
+        client.objectives.retrieve_elicitation("sample", elicitation_id: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#respond_to_elicitation" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ObjectiveService_RespondToObjectiveElicitation") do
+        result = client.objectives.respond_to_elicitation("sample", workspace_id: "sample", elicitation_id: "sample", action: "ELICITATION_ACTION_ACCEPT", content: {})
+        expect(result).to be_a(Cadenya::Types::ObjectiveElicitation)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/objectives/sample/elicitations/sample:respond")
+          .to_return(status: 200, body: "{\"data\":{\"message\":\"sample\",\"mode\":\"ELICITATION_MODE_FORM\",\"requestKey\":\"sample\",\"toolCallId\":\"sample\",\"turnSequence\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"state\":\"OBJECTIVE_ELICITATION_STATE_CREATED\"}", headers: { "Content-Type" => "application/json" })
+        client.objectives.respond_to_elicitation("sample", elicitation_id: "sample", action: "ELICITATION_ACTION_ACCEPT", content: {})
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
   describe "#list_events" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("ObjectiveService_ListObjectiveEvents") do
