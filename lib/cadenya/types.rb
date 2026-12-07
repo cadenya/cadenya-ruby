@@ -985,10 +985,12 @@ module Cadenya
       end
     end
 
-    class AgentVariationSpec
-      attr_reader :system_prompt_template, :progressive_discovery, :constraints, :description, :model_config, :compaction_config, :first_user_message_template, :assignments, :memory_layer_assignments
+    AgentVariationSpecSubAgentEvents = ["SUB_AGENT_EVENTS_UNSPECIFIED", "SUB_AGENT_EVENTS_NONE", "SUB_AGENT_EVENTS_INTERACTIVE", "SUB_AGENT_EVENTS_ALL"].freeze
 
-      def initialize(system_prompt_template: nil, progressive_discovery: nil, constraints: nil, description: nil, model_config: nil, compaction_config: nil, first_user_message_template: nil, assignments: nil, memory_layer_assignments: nil)
+    class AgentVariationSpec
+      attr_reader :system_prompt_template, :progressive_discovery, :constraints, :description, :model_config, :compaction_config, :first_user_message_template, :assignments, :memory_layer_assignments, :sub_agent_events
+
+      def initialize(system_prompt_template: nil, progressive_discovery: nil, constraints: nil, description: nil, model_config: nil, compaction_config: nil, first_user_message_template: nil, assignments: nil, memory_layer_assignments: nil, sub_agent_events: nil)
         @system_prompt_template = system_prompt_template
         @progressive_discovery = progressive_discovery
         @constraints = constraints
@@ -998,6 +1000,7 @@ module Cadenya
         @first_user_message_template = first_user_message_template
         @assignments = assignments
         @memory_layer_assignments = memory_layer_assignments
+        @sub_agent_events = sub_agent_events
       end
 
       def self.from_json(data)
@@ -1011,6 +1014,7 @@ module Cadenya
           first_user_message_template: data["firstUserMessageTemplate"],
           assignments: data["assignments"].nil? ? nil : (data["assignments"]).map { |item| Types.decode_VariationAssignment(item) },
           memory_layer_assignments: data["memoryLayerAssignments"].nil? ? nil : (data["memoryLayerAssignments"]).map { |item| Types::VariationMemoryLayerAssignment.from_json(item) },
+          sub_agent_events: data["subAgentEvents"],
         )
       end
 
@@ -1025,6 +1029,7 @@ module Cadenya
           first_user_message_template: Util.plain(@first_user_message_template),
           assignments: Util.plain(@assignments),
           memory_layer_assignments: Util.plain(@memory_layer_assignments),
+          sub_agent_events: Util.plain(@sub_agent_events),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3422,6 +3427,29 @@ module Cadenya
       end
     end
 
+    class ListObjectiveElicitationsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::ObjectiveElicitation.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ListObjectiveEventsResponse
       attr_reader :items, :pagination
 
@@ -4668,6 +4696,131 @@ module Cadenya
       end
     end
 
+    ObjectiveElicitationState = ["OBJECTIVE_ELICITATION_STATE_UNSPECIFIED", "OBJECTIVE_ELICITATION_STATE_CREATED", "OBJECTIVE_ELICITATION_STATE_PENDING", "OBJECTIVE_ELICITATION_STATE_RESPONDED", "OBJECTIVE_ELICITATION_STATE_EXPIRED", "OBJECTIVE_ELICITATION_STATE_CANCELLED"].freeze
+
+    class ObjectiveElicitation
+      attr_reader :metadata, :data, :state, :response, :info
+
+      def initialize(metadata: nil, data: nil, state: nil, response: nil, info: nil)
+        @metadata = metadata
+        @data = data
+        @state = state
+        @response = response
+        @info = info
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::OperationMetadata.from_json(data["metadata"]),
+          data: data["data"].nil? ? nil : Types::ObjectiveElicitationData.from_json(data["data"]),
+          state: data["state"],
+          response: data["response"].nil? ? nil : Types::ObjectiveElicitationResponse.from_json(data["response"]),
+          info: data["info"].nil? ? nil : Types::ObjectiveElicitationInfo.from_json(data["info"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          data: Util.plain(@data),
+          state: Util.plain(@state),
+          response: Util.plain(@response),
+          info: Util.plain(@info),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ObjectiveElicitationDataMode = ["ELICITATION_MODE_UNSPECIFIED", "ELICITATION_MODE_FORM"].freeze
+
+    class ObjectiveElicitationData
+      attr_reader :tool_call_id, :turn_sequence, :request_key, :mode, :message, :requested_schema
+
+      def initialize(tool_call_id: nil, turn_sequence: nil, request_key: nil, mode: nil, message: nil, requested_schema: nil)
+        @tool_call_id = tool_call_id
+        @turn_sequence = turn_sequence
+        @request_key = request_key
+        @mode = mode
+        @message = message
+        @requested_schema = requested_schema
+      end
+
+      def self.from_json(data)
+        new(
+          tool_call_id: data["toolCallId"],
+          turn_sequence: data["turnSequence"],
+          request_key: data["requestKey"],
+          mode: data["mode"],
+          message: data["message"],
+          requested_schema: data["requestedSchema"],
+        )
+      end
+
+      def to_h
+        {
+          tool_call_id: Util.plain(@tool_call_id),
+          turn_sequence: Util.plain(@turn_sequence),
+          request_key: Util.plain(@request_key),
+          mode: Util.plain(@mode),
+          message: Util.plain(@message),
+          requested_schema: Util.plain(@requested_schema),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveElicitationInfo
+      attr_reader :opened_at, :responded_at, :expires_at
+
+      def initialize(opened_at: nil, responded_at: nil, expires_at: nil)
+        @opened_at = opened_at
+        @responded_at = responded_at
+        @expires_at = expires_at
+      end
+
+      def self.from_json(data)
+        new(
+          opened_at: data["openedAt"].nil? ? nil : Time.iso8601(data["openedAt"]),
+          responded_at: data["respondedAt"].nil? ? nil : Time.iso8601(data["respondedAt"]),
+          expires_at: data["expiresAt"].nil? ? nil : Time.iso8601(data["expiresAt"]),
+        )
+      end
+
+      def to_h
+        {
+          opened_at: Util.plain(@opened_at),
+          responded_at: Util.plain(@responded_at),
+          expires_at: Util.plain(@expires_at),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ObjectiveElicitationResponseAction = ["ELICITATION_ACTION_UNSPECIFIED", "ELICITATION_ACTION_ACCEPT", "ELICITATION_ACTION_DECLINE", "ELICITATION_ACTION_CANCEL"].freeze
+
+    class ObjectiveElicitationResponse
+      attr_reader :action, :content, :responded_by
+
+      def initialize(action: nil, content: nil, responded_by: nil)
+        @action = action
+        @content = content
+        @responded_by = responded_by
+      end
+
+      def self.from_json(data)
+        new(
+          action: data["action"],
+          content: data["content"],
+          responded_by: data["respondedBy"].nil? ? nil : Types::Profile.from_json(data["respondedBy"]),
+        )
+      end
+
+      def to_h
+        {
+          action: Util.plain(@action),
+          content: Util.plain(@content),
+          responded_by: Util.plain(@responded_by),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ObjectiveEpisodicConfig
       attr_reader :key, :memory_layer_id, :included_memory_layer_ids
 
@@ -4807,6 +4960,14 @@ module Cadenya
         Types::ObjectiveEventData_AssistantMessageDelta.from_json(data)
       when "reasoningDelta"
         Types::ObjectiveEventData_ReasoningDelta.from_json(data)
+      when "toolElicitationRequested"
+        Types::ObjectiveEventData_ToolElicitationRequested.from_json(data)
+      when "toolElicitationResponded"
+        Types::ObjectiveEventData_ToolElicitationResponded.from_json(data)
+      when "toolTaskStarted"
+        Types::ObjectiveEventData_ToolTaskStarted.from_json(data)
+      when "toolTaskFinished"
+        Types::ObjectiveEventData_ToolTaskFinished.from_json(data)
       else
         raise ArgumentError, "ObjectiveEventData: unknown type #{data["type"].inspect}"
       end
@@ -5155,7 +5316,7 @@ module Cadenya
 
     ObjectiveToolCallStatus = ["TOOL_CALL_STATUS_UNSPECIFIED", "TOOL_CALL_STATUS_AUTO_APPROVED", "TOOL_CALL_STATUS_WAITING_FOR_APPROVAL", "TOOL_CALL_STATUS_APPROVED", "TOOL_CALL_STATUS_DENIED"].freeze
 
-    ObjectiveToolCallExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED"].freeze
+    ObjectiveToolCallExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_INPUT", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_TASK"].freeze
 
     class ObjectiveToolCall
       attr_reader :metadata, :data, :status, :info, :execution_status
@@ -5225,13 +5386,14 @@ module Cadenya
     end
 
     class ObjectiveToolCallInfo
-      attr_reader :objective, :created_by, :tool, :tool_set
+      attr_reader :objective, :created_by, :tool, :tool_set, :task
 
-      def initialize(objective: nil, created_by: nil, tool: nil, tool_set: nil)
+      def initialize(objective: nil, created_by: nil, tool: nil, tool_set: nil, task: nil)
         @objective = objective
         @created_by = created_by
         @tool = tool
         @tool_set = tool_set
+        @task = task
       end
 
       def self.from_json(data)
@@ -5240,6 +5402,7 @@ module Cadenya
           created_by: data["createdBy"].nil? ? nil : Types::Profile.from_json(data["createdBy"]),
           tool: data["tool"].nil? ? nil : Types::BareMetadata.from_json(data["tool"]),
           tool_set: data["toolSet"].nil? ? nil : Types::BareMetadata.from_json(data["toolSet"]),
+          task: data["task"].nil? ? nil : Types::ObjectiveToolCallTask.from_json(data["task"]),
         )
       end
 
@@ -5249,6 +5412,7 @@ module Cadenya
           created_by: Util.plain(@created_by),
           tool: Util.plain(@tool),
           tool_set: Util.plain(@tool_set),
+          task: Util.plain(@task),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -5368,9 +5532,46 @@ module Cadenya
       end
     end
 
+    ObjectiveToolCallTaskState = ["OBJECTIVE_TOOL_CALL_TASK_STATE_UNSPECIFIED", "OBJECTIVE_TOOL_CALL_TASK_STATE_WORKING", "OBJECTIVE_TOOL_CALL_TASK_STATE_INPUT_REQUIRED", "OBJECTIVE_TOOL_CALL_TASK_STATE_COMPLETED", "OBJECTIVE_TOOL_CALL_TASK_STATE_FAILED", "OBJECTIVE_TOOL_CALL_TASK_STATE_CANCELLED", "OBJECTIVE_TOOL_CALL_TASK_STATE_LOST", "OBJECTIVE_TOOL_CALL_TASK_STATE_TIMED_OUT"].freeze
+
+    class ObjectiveToolCallTask
+      attr_reader :state, :status_message, :started_at, :last_polled_at, :finished_at, :expires_at
+
+      def initialize(state: nil, status_message: nil, started_at: nil, last_polled_at: nil, finished_at: nil, expires_at: nil)
+        @state = state
+        @status_message = status_message
+        @started_at = started_at
+        @last_polled_at = last_polled_at
+        @finished_at = finished_at
+        @expires_at = expires_at
+      end
+
+      def self.from_json(data)
+        new(
+          state: data["state"],
+          status_message: data["statusMessage"],
+          started_at: data["startedAt"].nil? ? nil : Time.iso8601(data["startedAt"]),
+          last_polled_at: data["lastPolledAt"].nil? ? nil : Time.iso8601(data["lastPolledAt"]),
+          finished_at: data["finishedAt"].nil? ? nil : Time.iso8601(data["finishedAt"]),
+          expires_at: data["expiresAt"].nil? ? nil : Time.iso8601(data["expiresAt"]),
+        )
+      end
+
+      def to_h
+        {
+          state: Util.plain(@state),
+          status_message: Util.plain(@status_message),
+          started_at: Util.plain(@started_at),
+          last_polled_at: Util.plain(@last_polled_at),
+          finished_at: Util.plain(@finished_at),
+          expires_at: Util.plain(@expires_at),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     ObjectiveToolCallWithResultStatus = ["TOOL_CALL_STATUS_UNSPECIFIED", "TOOL_CALL_STATUS_AUTO_APPROVED", "TOOL_CALL_STATUS_WAITING_FOR_APPROVAL", "TOOL_CALL_STATUS_APPROVED", "TOOL_CALL_STATUS_DENIED"].freeze
 
-    ObjectiveToolCallWithResultExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED"].freeze
+    ObjectiveToolCallWithResultExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_INPUT", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_TASK"].freeze
 
     class ObjectiveToolCallWithResult
       attr_reader :metadata, :data, :status, :info, :execution_status, :result, :resolved_secrets
@@ -5928,6 +6129,40 @@ module Cadenya
           profile_id: Util.plain(@profile_id),
           created_at: Util.plain(@created_at),
           updated_at: Util.plain(@updated_at),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    RespondToObjectiveElicitationRequestAction = ["ELICITATION_ACTION_UNSPECIFIED", "ELICITATION_ACTION_ACCEPT", "ELICITATION_ACTION_DECLINE", "ELICITATION_ACTION_CANCEL"].freeze
+
+    class RespondToObjectiveElicitationRequest
+      attr_reader :workspace_id, :objective_id, :elicitation_id, :action, :content
+
+      def initialize(workspace_id: nil, objective_id: nil, elicitation_id: nil, action: nil, content: nil)
+        @workspace_id = workspace_id
+        @objective_id = objective_id
+        @elicitation_id = elicitation_id
+        @action = action
+        @content = content
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          objective_id: data["objectiveId"],
+          elicitation_id: data["elicitationId"],
+          action: data["action"],
+          content: data["content"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          objective_id: Util.plain(@objective_id),
+          elicitation_id: Util.plain(@elicitation_id),
+          action: Util.plain(@action),
+          content: Util.plain(@content),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -7262,6 +7497,75 @@ module Cadenya
       end
     end
 
+    class ToolElicitationRequested
+      attr_reader :tool_call_id, :elicitation, :tool, :llm_tool_name
+
+      def initialize(tool_call_id: nil, elicitation: nil, tool: nil, llm_tool_name: nil)
+        @tool_call_id = tool_call_id
+        @elicitation = elicitation
+        @tool = tool
+        @llm_tool_name = llm_tool_name
+      end
+
+      def self.from_json(data)
+        new(
+          tool_call_id: data["toolCallId"],
+          elicitation: data["elicitation"].nil? ? nil : Types::ObjectiveElicitation.from_json(data["elicitation"]),
+          tool: data["tool"].nil? ? nil : Types.decode_CallableTool(data["tool"]),
+          llm_tool_name: data["llmToolName"],
+        )
+      end
+
+      def to_h
+        {
+          tool_call_id: Util.plain(@tool_call_id),
+          elicitation: Util.plain(@elicitation),
+          tool: Util.plain(@tool),
+          llm_tool_name: Util.plain(@llm_tool_name),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ToolElicitationRespondedAction = ["ELICITATION_ACTION_UNSPECIFIED", "ELICITATION_ACTION_ACCEPT", "ELICITATION_ACTION_DECLINE", "ELICITATION_ACTION_CANCEL"].freeze
+
+    class ToolElicitationResponded
+      attr_reader :tool_call_id, :elicitation_id, :action, :responded_by, :content, :tool, :llm_tool_name
+
+      def initialize(tool_call_id: nil, elicitation_id: nil, action: nil, responded_by: nil, content: nil, tool: nil, llm_tool_name: nil)
+        @tool_call_id = tool_call_id
+        @elicitation_id = elicitation_id
+        @action = action
+        @responded_by = responded_by
+        @content = content
+        @tool = tool
+        @llm_tool_name = llm_tool_name
+      end
+
+      def self.from_json(data)
+        new(
+          tool_call_id: data["toolCallId"],
+          elicitation_id: data["elicitationId"],
+          action: data["action"],
+          responded_by: data["respondedBy"].nil? ? nil : Types::Profile.from_json(data["respondedBy"]),
+          content: data["content"],
+          tool: data["tool"].nil? ? nil : Types.decode_CallableTool(data["tool"]),
+          llm_tool_name: data["llmToolName"],
+        )
+      end
+
+      def to_h
+        {
+          tool_call_id: Util.plain(@tool_call_id),
+          elicitation_id: Util.plain(@elicitation_id),
+          action: Util.plain(@action),
+          responded_by: Util.plain(@responded_by),
+          content: Util.plain(@content),
+          tool: Util.plain(@tool),
+          llm_tool_name: Util.plain(@llm_tool_name),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ToolError
       attr_reader :tool_call_id, :message, :tool, :llm_tool_name
 
@@ -7670,15 +7974,17 @@ module Cadenya
     end
 
     class ToolSetAdapter_MCP
-      attr_reader :url, :headers, :include_tools, :exclude_tools, :tool_approvals, :just_in_time
+      attr_reader :url, :headers, :include_tools, :exclude_tools, :tool_approvals, :just_in_time, :elicitation_timeout, :task_timeout
 
-      def initialize(url: nil, headers: nil, include_tools: nil, exclude_tools: nil, tool_approvals: nil, just_in_time: nil)
+      def initialize(url: nil, headers: nil, include_tools: nil, exclude_tools: nil, tool_approvals: nil, just_in_time: nil, elicitation_timeout: nil, task_timeout: nil)
         @url = url
         @headers = headers
         @include_tools = include_tools
         @exclude_tools = exclude_tools
         @tool_approvals = tool_approvals
         @just_in_time = just_in_time
+        @elicitation_timeout = elicitation_timeout
+        @task_timeout = task_timeout
       end
 
       def self.from_json(data)
@@ -7689,6 +7995,8 @@ module Cadenya
           exclude_tools: data["excludeTools"].nil? ? nil : Types::ToolSetAdapter_ToolFilter.from_json(data["excludeTools"]),
           tool_approvals: data["toolApprovals"].nil? ? nil : Types.decode_ToolSetAdapter_ApprovalRequirementFilter(data["toolApprovals"]),
           just_in_time: data["justInTime"].nil? ? nil : Types::ToolSetAdapter_JustInTime.from_json(data["justInTime"]),
+          elicitation_timeout: data["elicitationTimeout"],
+          task_timeout: data["taskTimeout"],
         )
       end
 
@@ -7700,6 +8008,8 @@ module Cadenya
           exclude_tools: Util.plain(@exclude_tools),
           tool_approvals: Util.plain(@tool_approvals),
           just_in_time: Util.plain(@just_in_time),
+          elicitation_timeout: Util.plain(@elicitation_timeout),
+          task_timeout: Util.plain(@task_timeout),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -8066,6 +8376,64 @@ module Cadenya
         Types::ToolSpec_Config_Bare.from_json(data)
       else
         raise ArgumentError, "ToolSpec_Config: unknown type #{data["type"].inspect}"
+      end
+    end
+
+    class ToolTaskFinished
+      attr_reader :tool_call_id, :task, :tool, :llm_tool_name
+
+      def initialize(tool_call_id: nil, task: nil, tool: nil, llm_tool_name: nil)
+        @tool_call_id = tool_call_id
+        @task = task
+        @tool = tool
+        @llm_tool_name = llm_tool_name
+      end
+
+      def self.from_json(data)
+        new(
+          tool_call_id: data["toolCallId"],
+          task: data["task"].nil? ? nil : Types::ObjectiveToolCallTask.from_json(data["task"]),
+          tool: data["tool"].nil? ? nil : Types.decode_CallableTool(data["tool"]),
+          llm_tool_name: data["llmToolName"],
+        )
+      end
+
+      def to_h
+        {
+          tool_call_id: Util.plain(@tool_call_id),
+          task: Util.plain(@task),
+          tool: Util.plain(@tool),
+          llm_tool_name: Util.plain(@llm_tool_name),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ToolTaskStarted
+      attr_reader :tool_call_id, :task, :tool, :llm_tool_name
+
+      def initialize(tool_call_id: nil, task: nil, tool: nil, llm_tool_name: nil)
+        @tool_call_id = tool_call_id
+        @task = task
+        @tool = tool
+        @llm_tool_name = llm_tool_name
+      end
+
+      def self.from_json(data)
+        new(
+          tool_call_id: data["toolCallId"],
+          task: data["task"].nil? ? nil : Types::ObjectiveToolCallTask.from_json(data["task"]),
+          tool: data["tool"].nil? ? nil : Types.decode_CallableTool(data["tool"]),
+          llm_tool_name: data["llmToolName"],
+        )
+      end
+
+      def to_h
+        {
+          tool_call_id: Util.plain(@tool_call_id),
+          task: Util.plain(@task),
+          tool: Util.plain(@tool),
+          llm_tool_name: Util.plain(@llm_tool_name),
+        }.reject { |_k, v| v.nil? }
       end
     end
 
@@ -9134,7 +9502,7 @@ module Cadenya
 
     WebhookDeliveryDataStatus = ["WEBHOOK_DELIVERY_STATUS_UNSPECIFIED", "WEBHOOK_DELIVERY_STATUS_PENDING", "WEBHOOK_DELIVERY_STATUS_COMPLETED", "WEBHOOK_DELIVERY_STATUS_FAILED", "WEBHOOK_DELIVERY_STATUS_DISABLED"].freeze
 
-    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA"].freeze
+    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED"].freeze
 
     class WebhookDeliveryData
       attr_reader :agent_id, :objective_id, :objective_event_id, :webhook_url, :webhook_id, :status, :attempt_count, :last_attempt_at, :http_status_code, :error_message, :latency_ms, :event_type, :response_headers, :response_content_length
@@ -11076,6 +11444,98 @@ module Cadenya
       end
     end
 
+    class ObjectiveEventData_ToolElicitationRequested
+      attr_reader :type, :tool_elicitation_requested
+
+      def initialize(type: nil, tool_elicitation_requested: nil)
+        @type = type
+        @tool_elicitation_requested = tool_elicitation_requested
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_elicitation_requested: data["toolElicitationRequested"].nil? ? nil : Types::ToolElicitationRequested.from_json(data["toolElicitationRequested"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_elicitation_requested: Util.plain(@tool_elicitation_requested),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveEventData_ToolElicitationResponded
+      attr_reader :type, :tool_elicitation_responded
+
+      def initialize(type: nil, tool_elicitation_responded: nil)
+        @type = type
+        @tool_elicitation_responded = tool_elicitation_responded
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_elicitation_responded: data["toolElicitationResponded"].nil? ? nil : Types::ToolElicitationResponded.from_json(data["toolElicitationResponded"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_elicitation_responded: Util.plain(@tool_elicitation_responded),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveEventData_ToolTaskStarted
+      attr_reader :type, :tool_task_started
+
+      def initialize(type: nil, tool_task_started: nil)
+        @type = type
+        @tool_task_started = tool_task_started
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_task_started: data["toolTaskStarted"].nil? ? nil : Types::ToolTaskStarted.from_json(data["toolTaskStarted"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_task_started: Util.plain(@tool_task_started),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveEventData_ToolTaskFinished
+      attr_reader :type, :tool_task_finished
+
+      def initialize(type: nil, tool_task_finished: nil)
+        @type = type
+        @tool_task_finished = tool_task_finished
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_task_finished: data["toolTaskFinished"].nil? ? nil : Types::ToolTaskFinished.from_json(data["toolTaskFinished"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_task_finished: Util.plain(@tool_task_finished),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CallableTool_Tool
       attr_reader :type, :tool, :client_tool
 
@@ -12154,7 +12614,7 @@ module Cadenya
 
     AgentServiceListAgentFeedbackSentiment = ["FEEDBACK_SENTIMENT_UNSPECIFIED", "FEEDBACK_SENTIMENT_POSITIVE", "FEEDBACK_SENTIMENT_NEGATIVE"].freeze
 
-    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA"].freeze
+    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED"].freeze
 
     MemoryServiceListMemoryLayersType = ["MEMORY_LAYER_TYPE_UNSPECIFIED", "MEMORY_LAYER_TYPE_EPISODIC", "MEMORY_LAYER_TYPE_SKILLS"].freeze
 
@@ -12162,11 +12622,15 @@ module Cadenya
 
     ObjectiveServiceListObjectivesState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
 
+    ObjectiveServiceListObjectiveElicitationsState = ["OBJECTIVE_ELICITATION_STATE_UNSPECIFIED", "OBJECTIVE_ELICITATION_STATE_CREATED", "OBJECTIVE_ELICITATION_STATE_PENDING", "OBJECTIVE_ELICITATION_STATE_RESPONDED", "OBJECTIVE_ELICITATION_STATE_EXPIRED", "OBJECTIVE_ELICITATION_STATE_CANCELLED"].freeze
+
+    RespondToObjectiveElicitationRequestAction2 = ["ELICITATION_ACTION_UNSPECIFIED", "ELICITATION_ACTION_ACCEPT", "ELICITATION_ACTION_DECLINE", "ELICITATION_ACTION_CANCEL"].freeze
+
     ObjectiveServiceListObjectiveQueuedActionsState = ["STATE_UNSPECIFIED", "STATE_QUEUED", "STATE_SENT", "STATE_REMOVED", "STATE_DISCARDED"].freeze
 
     ObjectiveServiceListObjectiveToolCallsStatus = ["TOOL_CALL_STATUS_UNSPECIFIED", "TOOL_CALL_STATUS_AUTO_APPROVED", "TOOL_CALL_STATUS_WAITING_FOR_APPROVAL", "TOOL_CALL_STATUS_APPROVED", "TOOL_CALL_STATUS_DENIED"].freeze
 
-    ObjectiveServiceListObjectiveToolCallsExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED"].freeze
+    ObjectiveServiceListObjectiveToolCallsExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_INPUT", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_TASK"].freeze
 
     ToolServiceListToolSetsState = ["STATE_UNSPECIFIED", "STATE_ACTIVE", "STATE_ARCHIVED"].freeze
 
@@ -12414,6 +12878,8 @@ module Cadenya
       "assignments" => ["assignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationAssignment(_v) }).call(_i) } : _v }],
       "memory_layer_assignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationMemoryLayerAssignment(_v) }).call(_i) } : _v }],
       "memoryLayerAssignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationMemoryLayerAssignment(_v) }).call(_i) } : _v }],
+      "sub_agent_events" => ["subAgentEvents", nil],
+      "subAgentEvents" => ["subAgentEvents", nil],
     }.freeze
 
     def self.encode_AgentVariationSpec(data)
@@ -13198,6 +13664,10 @@ module Cadenya
       "toolApprovals" => ["toolApprovals", ->(_v) { encode_ToolSetAdapter_ApprovalRequirementFilter(_v) }],
       "just_in_time" => ["justInTime", ->(_v) { encode_ToolSetAdapter_JustInTime(_v) }],
       "justInTime" => ["justInTime", ->(_v) { encode_ToolSetAdapter_JustInTime(_v) }],
+      "elicitation_timeout" => ["elicitationTimeout", nil],
+      "elicitationTimeout" => ["elicitationTimeout", nil],
+      "task_timeout" => ["taskTimeout", nil],
+      "taskTimeout" => ["taskTimeout", nil],
     }.freeze
 
     def self.encode_ToolSetAdapter_MCP(data)

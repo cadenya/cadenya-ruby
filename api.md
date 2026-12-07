@@ -526,6 +526,21 @@ Get objective context usage
 ```ruby
 client.objectives.retrieve_diagnostics(objective_id, workspace_id: nil) # => Cadenya::Types::GetObjectiveDiagnosticsResponse
 ```
+List objective elicitations
+
+```ruby
+client.objectives.list_elicitations(objective_id, workspace_id: nil, limit: nil, cursor: nil, tool_call_id: nil, state: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveElicitation
+```
+Get an objective elicitation by ID
+
+```ruby
+client.objectives.retrieve_elicitation(objective_id, elicitation_id:, workspace_id: nil) # => Cadenya::Types::ObjectiveElicitation
+```
+Respond to an elicitation
+
+```ruby
+client.objectives.respond_to_elicitation(objective_id, elicitation_id:, action:, workspace_id: nil, content: nil) # => Cadenya::Types::ObjectiveElicitation
+```
 List objective events
 
 ```ruby

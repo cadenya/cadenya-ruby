@@ -95,6 +95,44 @@ module Cadenya
         Types::GetObjectiveDiagnosticsResponse.from_json(_data)
       end
 
+      # List objective elicitations
+      def list_elicitations(objective_id, workspace_id: nil, limit: nil, cursor: nil, tool_call_id: nil, state: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/elicitations"
+        _query = {
+          "limit" => limit,
+          "cursor" => cursor,
+          "toolCallId" => tool_call_id,
+          "state" => state,
+        }
+        _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
+        _items = (_data["items"] || []).map { |item| Types::ObjectiveElicitation.from_json(item) }
+        _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
+        Page.new(_items, _next_cursor) do |_c|
+          list_elicitations(objective_id, workspace_id: workspace_id, limit: limit, cursor: _c, tool_call_id: tool_call_id, state: state, request_options: request_options)
+        end
+      end
+
+      # Get an objective elicitation by ID
+      def retrieve_elicitation(objective_id, elicitation_id:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/elicitations/#{Util.path_param('elicitationId', elicitation_id)}"
+        _data = @core.request(:get, _path, request_options: request_options)
+        Types::ObjectiveElicitation.from_json(_data)
+      end
+
+      # Respond to an elicitation
+      def respond_to_elicitation(objective_id, elicitation_id:, action:, workspace_id: nil, content: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/elicitations/#{Util.path_param('elicitationId', elicitation_id)}:respond"
+        _body = {
+          "action" => action,
+          "content" => content,
+        }.reject { |_k, v| v.nil? }
+        _data = @core.request(:post, _path, body: _body, request_options: request_options)
+        Types::ObjectiveElicitation.from_json(_data)
+      end
+
       # List objective events
       def list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)

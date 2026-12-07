@@ -127,6 +127,9 @@ run("ObjectiveService_CreateObjective") { client.objectives.create(workspace_id:
 run("ObjectiveService_GetObjective") { client.objectives.retrieve("sample", workspace_id: "sample") }
 run("ObjectiveService_ListObjectiveContextWindows") { check_page(client.objectives.list_context_windows("sample", workspace_id: "sample", limit: 1, cursor: "sample", include_info: true, labels: "sample")) }
 run("ObjectiveService_GetObjectiveDiagnostics") { client.objectives.retrieve_diagnostics("sample", workspace_id: "sample") }
+run("ObjectiveService_ListObjectiveElicitations") { check_page(client.objectives.list_elicitations("sample", workspace_id: "sample", limit: 1, cursor: "sample", tool_call_id: "sample", state: "OBJECTIVE_ELICITATION_STATE_CREATED")) }
+run("ObjectiveService_GetObjectiveElicitation") { client.objectives.retrieve_elicitation("sample", workspace_id: "sample", elicitation_id: "sample") }
+run("ObjectiveService_RespondToObjectiveElicitation") { client.objectives.respond_to_elicitation("sample", workspace_id: "sample", elicitation_id: "sample", action: "ELICITATION_ACTION_ACCEPT", content: {}) }
 run("ObjectiveService_ListObjectiveEvents") { check_page(client.objectives.list_events("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample")) }
 run("ObjectiveEventStreamsService_StreamObjectiveEvents") { check_stream(client.objectives.stream_events("sample", workspace_id: "sample", include_deltas: true)) }
 run("ObjectiveService_ListObjectiveFeedback") { check_page(client.objectives.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", labels: "sample")) }
