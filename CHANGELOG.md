@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/cadenya/cadenya-ruby/compare/v1.10.0...v1.11.0) (2026-12-07)
+
+
+### Features
+
+* tool elicitations, long-running tool tasks, and the sub-agent events setting ([#94](https://github.com/cadenya/cadenya-ruby/issues/94)) ([29eef10](https://github.com/cadenya/cadenya-ruby/commit/29eef10080c7f70a0e81e1b87c11c49ece1dafd4))
+
 ## [1.10.0](https://github.com/cadenya/cadenya-ruby/compare/v1.9.0...v1.10.0) (2026-11-23)
 
 
