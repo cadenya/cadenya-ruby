@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/cadenya/cadenya-ruby/compare/v1.11.0...v1.12.0) (2026-12-11)
+
+
+### Features
+
+* agent skills, tool set skills, and memory scoped by agent, tenant and subject ([#96](https://github.com/cadenya/cadenya-ruby/issues/96)) ([1ee26fc](https://github.com/cadenya/cadenya-ruby/commit/1ee26fc6d0e8efdf875e86772e60f6a82416b8fb))
+
 ## [1.11.0](https://github.com/cadenya/cadenya-ruby/compare/v1.10.0...v1.11.0) (2026-12-07)
 
 
