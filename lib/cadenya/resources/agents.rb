@@ -5,11 +5,12 @@
 module Cadenya
   module Resources
     class Agents
-      attr_reader :schedules, :variations
+      attr_reader :schedules, :skills, :variations
 
       def initialize(core)
         @core = core
         @schedules = AgentSchedules.new(core)
+        @skills = AgentSkills.new(core)
         @variations = AgentVariations.new(core)
       end
 

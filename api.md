@@ -324,6 +324,34 @@ Resume a schedule
 client.agents.schedules.resume(agent_id, id, workspace_id: nil) # => Cadenya::Types::AgentSchedule
 ```
 
+## client.agents.skills
+
+List skills
+
+```ruby
+client.agents.skills.list(agent_id, workspace_id: nil, limit: nil, cursor: nil, key: nil, query: nil, labels: nil, sort_order: nil) # => Cadenya::Page of Cadenya::Types::AgentSkill
+```
+Create a new skill
+
+```ruby
+client.agents.skills.create(agent_id, metadata:, spec:, content:, workspace_id: nil) # => Cadenya::Types::AgentSkillDetail
+```
+Get a skill by ID
+
+```ruby
+client.agents.skills.retrieve(agent_id, id, workspace_id: nil) # => Cadenya::Types::AgentSkillDetail
+```
+Delete a skill
+
+```ruby
+client.agents.skills.delete(agent_id, id, workspace_id: nil) # => nil
+```
+Update a skill
+
+```ruby
+client.agents.skills.update(agent_id, id, workspace_id: nil, metadata: nil, spec: nil, content: nil, update_mask: nil) # => Cadenya::Types::AgentSkillDetail
+```
+
 ## client.agents.variations
 
 List variations
@@ -356,25 +384,25 @@ Add an assignment to a variation
 ```ruby
 client.agents.variations.add_assignment(agent_id, variation_id, body:, workspace_id: nil) # => Cadenya::Types::AgentVariation
 ```
-Attach a memory layer to a variation
+Assign a skill to a variation
 
 ```ruby
-client.agents.variations.add_memory_layer(agent_id, variation_id, memory_layer_id:, workspace_id: nil, position: nil) # => Cadenya::Types::AgentVariation
+client.agents.variations.add_skill(agent_id, variation_id, skill_id:, workspace_id: nil, execution: nil) # => Cadenya::Types::AgentVariation
 ```
 Remove an assignment from a variation
 
 ```ruby
 client.agents.variations.remove_assignment(agent_id, variation_id, body:, workspace_id: nil) # => Cadenya::Types::AgentVariation
 ```
-Remove a memory layer assignment from a variation
+Remove a skill assignment from a variation
 
 ```ruby
-client.agents.variations.remove_memory_layer(agent_id, variation_id, memory_layer_id:, workspace_id: nil) # => Cadenya::Types::AgentVariation
+client.agents.variations.remove_skill(agent_id, variation_id, skill_id:, workspace_id: nil) # => Cadenya::Types::AgentVariation
 ```
-Update a variation's memory layer assignment
+Update a variation's skill assignment
 
 ```ruby
-client.agents.variations.update_memory_layer(agent_id, variation_id, memory_layer_id:, position:, workspace_id: nil) # => Cadenya::Types::AgentVariation
+client.agents.variations.update_skill(agent_id, variation_id, skill_id:, execution:, workspace_id: nil) # => Cadenya::Types::AgentVariation
 ```
 
 ## client.ai_provider_keys
@@ -448,7 +476,7 @@ client.models.swap_on_variations(workspace_id: nil, model_swaps: nil) # => nil
 List memory layers
 
 ```ruby
-client.memory_layers.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, type: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::MemoryLayer
+client.memory_layers.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::MemoryLayer
 ```
 Create a new memory layer
 
@@ -509,7 +537,7 @@ client.objectives.list(workspace_id: nil, limit: nil, cursor: nil, agent_id: nil
 Create a new objective
 
 ```ruby
-client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil) # => Cadenya::Types::Objective
+client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil) # => Cadenya::Types::Objective
 ```
 Get an objective by ID
 
@@ -571,6 +599,16 @@ Remove a queued action
 ```ruby
 client.objectives.remove_queued_action(objective_id, queued_action_id:, workspace_id: nil) # => Cadenya::Types::ObjectiveQueuedAction
 ```
+List objective skills
+
+```ruby
+client.objectives.list_skills(objective_id, workspace_id: nil, limit: nil, cursor: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveSkill
+```
+Get an objective skill
+
+```ruby
+client.objectives.retrieve_skill(objective_id, skill_id, workspace_id: nil) # => Cadenya::Types::ObjectiveSkillDetail
+```
 List objective tool calls
 
 ```ruby
@@ -624,7 +662,7 @@ client.objectives.interrupt(objective_id, workspace_id: nil) # => Cadenya::Types
 Create an objective and stream its events
 
 ```ruby
-client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
+client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
 ```
 
 ## client.tool_search
@@ -774,6 +812,26 @@ client.tool_sets.secrets.update(tool_set_id, id, workspace_id: nil, metadata: ni
 
 ## client.tool_sets.tools
 
+List a tool set's skills
+
+```ruby
+client.tool_sets.tools.list_set_skills(tool_set_id:, workspace_id: nil, limit: nil, cursor: nil, query: nil, states: nil, sort_order: nil) # => Cadenya::Page of Cadenya::Types::ToolSetSkill
+```
+Get a tool set's skill
+
+```ruby
+client.tool_sets.tools.retrieve_set_skill(id, tool_set_id:, workspace_id: nil) # => Cadenya::Types::ToolSetSkill
+```
+Omit a tool set's skill
+
+```ruby
+client.tool_sets.tools.omit_set_skill(id, tool_set_id:, workspace_id: nil) # => Cadenya::Types::ToolSetSkill
+```
+Restore a tool set's skill
+
+```ruby
+client.tool_sets.tools.restore_set_skill(id, tool_set_id:, workspace_id: nil) # => Cadenya::Types::ToolSetSkill
+```
 List tools
 
 ```ruby

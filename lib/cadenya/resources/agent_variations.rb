@@ -77,13 +77,13 @@ module Cadenya
         Types::AgentVariation.from_json(_data)
       end
 
-      # Attach a memory layer to a variation
-      def add_memory_layer(agent_id, variation_id, memory_layer_id:, workspace_id: nil, position: nil, request_options: nil)
+      # Assign a skill to a variation
+      def add_skill(agent_id, variation_id, skill_id:, workspace_id: nil, execution: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
-        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:addMemoryLayer"
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:addSkill"
         _body = {
-          "memoryLayerId" => memory_layer_id,
-          "position" => position,
+          "skillId" => skill_id,
+          "execution" => execution,
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types::AgentVariation.from_json(_data)
@@ -97,24 +97,24 @@ module Cadenya
         Types::AgentVariation.from_json(_data)
       end
 
-      # Remove a memory layer assignment from a variation
-      def remove_memory_layer(agent_id, variation_id, memory_layer_id:, workspace_id: nil, request_options: nil)
+      # Remove a skill assignment from a variation
+      def remove_skill(agent_id, variation_id, skill_id:, workspace_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
-        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:removeMemoryLayer"
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:removeSkill"
         _body = {
-          "memoryLayerId" => memory_layer_id,
+          "skillId" => skill_id,
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types::AgentVariation.from_json(_data)
       end
 
-      # Update a variation's memory layer assignment
-      def update_memory_layer(agent_id, variation_id, memory_layer_id:, position:, workspace_id: nil, request_options: nil)
+      # Update a variation's skill assignment
+      def update_skill(agent_id, variation_id, skill_id:, execution:, workspace_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
-        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:updateMemoryLayer"
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/variations/#{Util.path_param('variationId', variation_id)}:updateSkill"
         _body = {
-          "memoryLayerId" => memory_layer_id,
-          "position" => position,
+          "skillId" => skill_id,
+          "execution" => execution,
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types::AgentVariation.from_json(_data)

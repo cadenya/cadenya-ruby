@@ -90,16 +90,21 @@ run("AgentScheduleService_UpdateAgentSchedule") { client.agents.schedules.update
 run("AgentScheduleService_ArchiveAgentSchedule") { client.agents.schedules.archive("sample", "sample", workspace_id: "sample") }
 run("AgentScheduleService_PauseAgentSchedule") { client.agents.schedules.pause("sample", "sample", workspace_id: "sample") }
 run("AgentScheduleService_ResumeAgentSchedule") { client.agents.schedules.resume("sample", "sample", workspace_id: "sample") }
+run("AgentSkillService_ListAgentSkills") { check_page(client.agents.skills.list("sample", workspace_id: "sample", limit: 1, cursor: "sample", key: "sample", query: "sample", labels: "sample", sort_order: "sample")) }
+run("AgentSkillService_CreateAgentSkill") { client.agents.skills.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"description" => "sample", "key" => "sample"}, content: "sample") }
+run("AgentSkillService_GetAgentSkill") { client.agents.skills.retrieve("sample", "sample", workspace_id: "sample") }
+run("AgentSkillService_DeleteAgentSkill") { client.agents.skills.delete("sample", "sample", workspace_id: "sample") }
+run("AgentSkillService_UpdateAgentSkill") { client.agents.skills.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"description" => "sample", "key" => "sample"}, content: "sample", update_mask: "sample") }
 run("AgentVariationService_ListAgentVariations") { check_page(client.agents.variations.list("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, labels: "sample")) }
 run("AgentVariationService_CreateAgentVariation") { client.agents.variations.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}) }
 run("AgentVariationService_GetAgentVariation") { client.agents.variations.retrieve("sample", "sample", workspace_id: "sample") }
 run("AgentVariationService_DeleteAgentVariation") { client.agents.variations.delete("sample", "sample", workspace_id: "sample") }
 run("AgentVariationService_UpdateAgentVariation") { client.agents.variations.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample") }
 run("AgentVariationService_AddAgentVariationAssignment") { client.agents.variations.add_assignment("sample", "sample", workspace_id: "sample", body: {"tool_id" => "sample", "type" => "toolId"}) }
-run("AgentVariationService_AddAgentVariationMemoryLayer") { client.agents.variations.add_memory_layer("sample", "sample", workspace_id: "sample", memory_layer_id: "sample", position: 1) }
+run("AgentVariationService_AddAgentVariationSkill") { client.agents.variations.add_skill("sample", "sample", workspace_id: "sample", skill_id: "sample", execution: "SKILL_EXECUTION_INLINE") }
 run("AgentVariationService_RemoveAgentVariationAssignment") { client.agents.variations.remove_assignment("sample", "sample", workspace_id: "sample", body: {"tool_id" => "sample", "type" => "toolId"}) }
-run("AgentVariationService_RemoveAgentVariationMemoryLayer") { client.agents.variations.remove_memory_layer("sample", "sample", workspace_id: "sample", memory_layer_id: "sample") }
-run("AgentVariationService_UpdateAgentVariationMemoryLayer") { client.agents.variations.update_memory_layer("sample", "sample", workspace_id: "sample", memory_layer_id: "sample", position: 1) }
+run("AgentVariationService_RemoveAgentVariationSkill") { client.agents.variations.remove_skill("sample", "sample", workspace_id: "sample", skill_id: "sample") }
+run("AgentVariationService_UpdateAgentVariationSkill") { client.agents.variations.update_skill("sample", "sample", workspace_id: "sample", skill_id: "sample", execution: "SKILL_EXECUTION_INLINE") }
 run("AIProviderKeyService_ListAIProviderKeys") { check_page(client.ai_provider_keys.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", promotional: true, labels: "sample", sort_order: "sample", include_info: true)) }
 run("AIProviderKeyService_CreateAIProviderKey") { client.ai_provider_keys.create(workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}) }
 run("AIProviderKeyService_GetAIProviderKey") { client.ai_provider_keys.retrieve("sample", workspace_id: "sample", include_info: true) }
@@ -112,18 +117,18 @@ run("ModelService_UpdateModel") { client.models.update("sample", workspace_id: "
 run("ModelService_DisableModel") { client.models.disable("sample", workspace_id: "sample") }
 run("ModelService_EnableModel") { client.models.enable("sample", workspace_id: "sample") }
 run("ModelService_SwapModelOnVariations") { client.models.swap_on_variations(workspace_id: "sample", model_swaps: [{}]) }
-run("MemoryService_ListMemoryLayers") { check_page(client.memory_layers.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", type: "MEMORY_LAYER_TYPE_EPISODIC", agent_id: "sample", episodic_key_prefix: "sample", labels: "sample", tenant_id: "sample", subject_id: "sample", sort_order: "sample", include_info: true)) }
-run("MemoryService_CreateMemoryLayer") { client.memory_layers.create(workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"type" => "MEMORY_LAYER_TYPE_EPISODIC"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}) }
+run("MemoryService_ListMemoryLayers") { check_page(client.memory_layers.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", agent_id: "sample", episodic_key_prefix: "sample", labels: "sample", tenant_id: "sample", subject_id: "sample", sort_order: "sample", include_info: true)) }
+run("MemoryService_CreateMemoryLayer") { client.memory_layers.create(workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"agent_id" => "sample", "episodic_key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}) }
 run("MemoryService_GetMemoryLayer") { client.memory_layers.retrieve("sample", workspace_id: "sample") }
 run("MemoryService_DeleteMemoryLayer") { client.memory_layers.delete("sample", workspace_id: "sample") }
-run("MemoryService_UpdateMemoryLayer") { client.memory_layers.update("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"type" => "MEMORY_LAYER_TYPE_EPISODIC"}, update_mask: "sample") }
+run("MemoryService_UpdateMemoryLayer") { client.memory_layers.update("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"agent_id" => "sample", "episodic_key" => "sample"}, update_mask: "sample") }
 run("MemoryService_ListMemoryEntries") { check_page(client.memory_layers.entries.list("sample", workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", labels: "sample", sort_order: "sample", include_info: true)) }
 run("MemoryService_CreateMemoryEntry") { client.memory_layers.entries.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"content" => "sample", "key" => "sample", "type" => "content"}) }
 run("MemoryService_GetMemoryEntry") { client.memory_layers.entries.retrieve("sample", "sample", workspace_id: "sample") }
 run("MemoryService_DeleteMemoryEntry") { client.memory_layers.entries.delete("sample", "sample", workspace_id: "sample") }
 run("MemoryService_UpdateMemoryEntry") { client.memory_layers.entries.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample") }
 run("ObjectiveService_ListObjectives") { check_page(client.objectives.list(workspace_id: "sample", limit: 1, cursor: "sample", agent_id: "sample", parent_objective_id: "sample", state: "OBJECTIVE_STATE_PENDING", profile_id: "sample", sort_order: "sample", include_info: true, agent_schedule_id: "sample", labels: "sample", tenant_id: "sample", subject_id: "sample", widget_id: "sample", widget_session_id: "sample")) }
-run("ObjectiveService_CreateObjective") { client.objectives.create(workspace_id: "sample", agent_id: "sample", variation_id: "sample", metadata: {}, system_prompt_data: {}, first_user_message: "sample", secrets: [{}], memory_cascade: [{"memory_layer_id" => "sample"}], first_user_message_data: {}, episodic_memory: {"key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}, pinned_parameters: {}, client_tools: {"definitions" => [{"name" => "sample"}]}, system_prompt: "sample") }
+run("ObjectiveService_CreateObjective") { client.objectives.create(workspace_id: "sample", agent_id: "sample", variation_id: "sample", metadata: {}, system_prompt_data: {}, first_user_message: "sample", secrets: [{}], memory_cascade: [{"memory_layer_id" => "sample"}], first_user_message_data: {}, episodic_memory: {"key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}, pinned_parameters: {}, client_tools: {"definitions" => [{"name" => "sample"}]}, system_prompt: "sample", sub_agent_inheritance: "SUB_AGENT_INHERITANCE_NONE") }
 run("ObjectiveService_GetObjective") { client.objectives.retrieve("sample", workspace_id: "sample") }
 run("ObjectiveService_ListObjectiveContextWindows") { check_page(client.objectives.list_context_windows("sample", workspace_id: "sample", limit: 1, cursor: "sample", include_info: true, labels: "sample")) }
 run("ObjectiveService_GetObjectiveDiagnostics") { client.objectives.retrieve_diagnostics("sample", workspace_id: "sample") }
@@ -136,6 +141,8 @@ run("ObjectiveService_ListObjectiveFeedback") { check_page(client.objectives.lis
 run("ObjectiveService_CreateObjectiveFeedback") { client.objectives.create_feedback("sample", workspace_id: "sample", metadata: {}, data: {}) }
 run("ObjectiveService_ListObjectiveQueuedActions") { check_page(client.objectives.list_queued_actions("sample", workspace_id: "sample", limit: 1, cursor: "sample", state: "STATE_QUEUED")) }
 run("ObjectiveService_RemoveObjectiveQueuedAction") { client.objectives.remove_queued_action("sample", workspace_id: "sample", queued_action_id: "sample") }
+run("ObjectiveService_ListObjectiveSkills") { check_page(client.objectives.list_skills("sample", workspace_id: "sample", limit: 1, cursor: "sample")) }
+run("ObjectiveService_GetObjectiveSkill") { client.objectives.retrieve_skill("sample", "sample", workspace_id: "sample") }
 run("ObjectiveService_ListObjectiveToolCalls") { check_page(client.objectives.list_tool_calls("sample", workspace_id: "sample", limit: 1, cursor: "sample", status: "TOOL_CALL_STATUS_AUTO_APPROVED", include_info: true, execution_status: "TOOL_CALL_EXECUTION_STATUS_PENDING", labels: "sample")) }
 run("ObjectiveService_GetObjectiveToolCall") { client.objectives.retrieve_tool_call("sample", "sample", workspace_id: "sample") }
 run("ObjectiveService_ApproveToolCall") { client.objectives.approve_tool_call("sample", "sample", workspace_id: "sample") }
@@ -146,7 +153,7 @@ run("ObjectiveService_CancelObjective") { client.objectives.cancel("sample", wor
 run("ObjectiveService_CompactObjective") { client.objectives.compact("sample", workspace_id: "sample", compaction_config: {}) }
 run("ObjectiveService_ContinueObjective") { client.objectives.continue("sample", workspace_id: "sample", message: "sample", enqueue: true) }
 run("ObjectiveService_InterruptObjective") { client.objectives.interrupt("sample", workspace_id: "sample") }
-run("ObjectiveEventStreamsService_CreateAndStreamObjective") { check_stream(client.objectives.create_and_stream(workspace_id: "sample", agent_id: "sample", variation_id: "sample", metadata: {"external_id" => "sample"}, system_prompt_data: {}, first_user_message: "sample", secrets: [{}], memory_cascade: [{"memory_layer_id" => "sample"}], first_user_message_data: {}, episodic_memory: {"key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}, pinned_parameters: {}, client_tools: {"definitions" => [{"name" => "sample"}]}, system_prompt: "sample", include_deltas: true)) }
+run("ObjectiveEventStreamsService_CreateAndStreamObjective") { check_stream(client.objectives.create_and_stream(workspace_id: "sample", agent_id: "sample", variation_id: "sample", metadata: {"external_id" => "sample"}, system_prompt_data: {}, first_user_message: "sample", secrets: [{}], memory_cascade: [{"memory_layer_id" => "sample"}], first_user_message_data: {}, episodic_memory: {"key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}, pinned_parameters: {}, client_tools: {"definitions" => [{"name" => "sample"}]}, system_prompt: "sample", sub_agent_inheritance: "SUB_AGENT_INHERITANCE_NONE", include_deltas: true)) }
 run("SearchService_SearchToolsOrToolSets") { client.tool_search.search_or_sets(workspace_id: "sample", query: "sample") }
 run("TenantService_ListTenants") { check_page(client.tenants.list(workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", labels: "sample", sort_order: "sample", include_info: true)) }
 run("TenantService_GetTenant") { client.tenants.retrieve("sample", workspace_id: "sample", include_info: true) }
@@ -173,6 +180,10 @@ run("ToolService_CreateToolSetSecret") { client.tool_sets.secrets.create("sample
 run("ToolService_GetToolSetSecret") { client.tool_sets.secrets.retrieve("sample", "sample", workspace_id: "sample") }
 run("ToolService_DeleteToolSetSecret") { client.tool_sets.secrets.delete("sample", "sample", workspace_id: "sample") }
 run("ToolService_UpdateToolSetSecret") { client.tool_sets.secrets.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample") }
+run("ToolService_ListToolSetSkills") { check_page(client.tool_sets.tools.list_set_skills(workspace_id: "sample", tool_set_id: "sample", limit: 1, cursor: "sample", query: "sample", states: ["STATE_AVAILABLE"], sort_order: "sample")) }
+run("ToolService_GetToolSetSkill") { client.tool_sets.tools.retrieve_set_skill("sample", workspace_id: "sample", tool_set_id: "sample") }
+run("ToolService_OmitToolSetSkill") { client.tool_sets.tools.omit_set_skill("sample", workspace_id: "sample", tool_set_id: "sample") }
+run("ToolService_RestoreToolSetSkill") { client.tool_sets.tools.restore_set_skill("sample", workspace_id: "sample", tool_set_id: "sample") }
 run("ToolService_ListTools") { check_page(client.tool_sets.tools.list("sample", workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", names: ["sample"], states: ["STATE_AVAILABLE"], requires_approval: true, labels: "sample", sort_order: "sample", include_info: true)) }
 run("ToolService_CreateTool") { client.tool_sets.tools.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"config" => {"http" => {"request_method" => "GET"}, "type" => "http"}, "description" => "sample", "parameters" => {}, "requires_approval" => true}) }
 run("ToolService_GetTool") { client.tool_sets.tools.retrieve("sample", "sample", workspace_id: "sample") }
