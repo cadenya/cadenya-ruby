@@ -11,7 +11,7 @@ http_interactions:
   response:
     body:
       encoding: UTF-8
-      string: '{"diagnostics":{"cachedInputTokens":1,"contextLengths":{"assistantMessages":1,"availableTools":1,"episodicMemory":1,"skillsMemory":1,"systemPrompt":1,"toolDefinitions":1,"toolResults":1,"userMessages":1},"inputTokens":1}}'
+      string: '{"diagnostics":{"cachedInputTokens":1,"contextLengths":{"assistantMessages":1,"availableTools":1,"episodicMemory":1,"systemPrompt":1,"toolDefinitions":1,"toolResults":1,"userMessages":1},"inputTokens":1}}'
     headers:
       Content-Type:
       - application/json

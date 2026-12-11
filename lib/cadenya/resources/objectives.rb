@@ -38,7 +38,7 @@ module Cadenya
       end
 
       # Create a new objective
-      def create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, request_options: nil)
+      def create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives"
         _body = {
@@ -56,6 +56,7 @@ module Cadenya
           "pinnedParameters" => pinned_parameters,
           "clientTools" => client_tools.nil? ? nil : (->(_v) { Types.encode_ClientTools(_v) }).call(client_tools),
           "systemPrompt" => system_prompt,
+          "subAgentInheritance" => sub_agent_inheritance,
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types::Objective.from_json(_data)
@@ -223,6 +224,30 @@ module Cadenya
         Types::ObjectiveQueuedAction.from_json(_data)
       end
 
+      # List objective skills
+      def list_skills(objective_id, workspace_id: nil, limit: nil, cursor: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/skills"
+        _query = {
+          "limit" => limit,
+          "cursor" => cursor,
+        }
+        _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
+        _items = (_data["items"] || []).map { |item| Types::ObjectiveSkill.from_json(item) }
+        _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
+        Page.new(_items, _next_cursor) do |_c|
+          list_skills(objective_id, workspace_id: workspace_id, limit: limit, cursor: _c, request_options: request_options)
+        end
+      end
+
+      # Get an objective skill
+      def retrieve_skill(objective_id, skill_id, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/skills/#{Util.path_param('skillId', skill_id)}"
+        _data = @core.request(:get, _path, request_options: request_options)
+        Types::ObjectiveSkillDetail.from_json(_data)
+      end
+
       # List objective tool calls
       def list_tool_calls(objective_id, workspace_id: nil, limit: nil, cursor: nil, status: nil, include_info: nil, execution_status: nil, labels: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
@@ -340,7 +365,7 @@ module Cadenya
       end
 
       # Create an objective and stream its events
-      def create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, include_deltas: nil, last_event_id: nil, request_options: nil)
+      def create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil, last_event_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives:stream"
         _body = {
@@ -358,6 +383,7 @@ module Cadenya
           "pinnedParameters" => pinned_parameters,
           "clientTools" => client_tools.nil? ? nil : (->(_v) { Types.encode_ClientTools(_v) }).call(client_tools),
           "systemPrompt" => system_prompt,
+          "subAgentInheritance" => sub_agent_inheritance,
           "includeDeltas" => include_deltas,
         }.reject { |_k, v| v.nil? }
         _headers = last_event_id ? { "Last-Event-ID" => last_event_id } : nil

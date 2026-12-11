@@ -5,6 +5,80 @@
 RSpec.describe "client.tool_sets.tools" do
   let(:client) { build_client }
 
+  describe "#list_set_skills" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ToolService_ListToolSetSkills") do
+        result = client.tool_sets.tools.list_set_skills(workspace_id: "sample", tool_set_id: "sample", limit: 1, cursor: "sample", query: "sample", states: ["STATE_AVAILABLE"], sort_order: "sample")
+        items = result.to_a
+        expect(items.length).to eq(2)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/tool_sets/sample/skills")
+          .with(query: hash_including({}))
+          .to_return(status: 200, body: "{\"items\":[{\"info\":{\"contentDigest\":\"sample\",\"signature\":\"sample\",\"sizeBytes\":\"sample\",\"toolSet\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{\"description\":\"sample\",\"resources\":[{\"digest\":\"sample\",\"uri\":\"sample\"}],\"uri\":\"sample\"},\"state\":\"STATE_AVAILABLE\"}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
+        client.tool_sets.tools.list_set_skills(tool_set_id: "sample", limit: 1, cursor: "sample", query: "sample", states: ["STATE_AVAILABLE"], sort_order: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#retrieve_set_skill" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ToolService_GetToolSetSkill") do
+        result = client.tool_sets.tools.retrieve_set_skill("sample", workspace_id: "sample", tool_set_id: "sample")
+        expect(result).to be_a(Cadenya::Types::ToolSetSkill)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/tool_sets/sample/skills/sample")
+          .to_return(status: 200, body: "{\"info\":{\"contentDigest\":\"sample\",\"signature\":\"sample\",\"sizeBytes\":\"sample\",\"toolSet\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{\"description\":\"sample\",\"resources\":[{\"digest\":\"sample\",\"uri\":\"sample\"}],\"uri\":\"sample\"},\"state\":\"STATE_AVAILABLE\"}", headers: { "Content-Type" => "application/json" })
+        client.tool_sets.tools.retrieve_set_skill("sample", tool_set_id: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#omit_set_skill" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ToolService_OmitToolSetSkill") do
+        result = client.tool_sets.tools.omit_set_skill("sample", workspace_id: "sample", tool_set_id: "sample")
+        expect(result).to be_a(Cadenya::Types::ToolSetSkill)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/tool_sets/sample/skills/sample:omit")
+          .to_return(status: 200, body: "{\"info\":{\"contentDigest\":\"sample\",\"signature\":\"sample\",\"sizeBytes\":\"sample\",\"toolSet\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{\"description\":\"sample\",\"resources\":[{\"digest\":\"sample\",\"uri\":\"sample\"}],\"uri\":\"sample\"},\"state\":\"STATE_AVAILABLE\"}", headers: { "Content-Type" => "application/json" })
+        client.tool_sets.tools.omit_set_skill("sample", tool_set_id: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#restore_set_skill" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("ToolService_RestoreToolSetSkill") do
+        result = client.tool_sets.tools.restore_set_skill("sample", workspace_id: "sample", tool_set_id: "sample")
+        expect(result).to be_a(Cadenya::Types::ToolSetSkill)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/tool_sets/sample/skills/sample:restore")
+          .to_return(status: 200, body: "{\"info\":{\"contentDigest\":\"sample\",\"signature\":\"sample\",\"sizeBytes\":\"sample\",\"toolSet\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{\"description\":\"sample\",\"resources\":[{\"digest\":\"sample\",\"uri\":\"sample\"}],\"uri\":\"sample\"},\"state\":\"STATE_AVAILABLE\"}", headers: { "Content-Type" => "application/json" })
+        client.tool_sets.tools.restore_set_skill("sample", tool_set_id: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
   describe "#list" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("ToolService_ListTools") do

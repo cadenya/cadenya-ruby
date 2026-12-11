@@ -9,6 +9,50 @@ module Cadenya
         @core = core
       end
 
+      # List a tool set's skills
+      def list_set_skills(tool_set_id:, workspace_id: nil, limit: nil, cursor: nil, query: nil, states: nil, sort_order: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/tool_sets/#{Util.path_param('toolSetId', tool_set_id)}/skills"
+        states = states.dup if states.is_a?(Array)
+        _query = {
+          "limit" => limit,
+          "cursor" => cursor,
+          "query" => query,
+          "states" => states,
+          "sortOrder" => sort_order,
+        }
+        _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
+        _items = (_data["items"] || []).map { |item| Types::ToolSetSkill.from_json(item) }
+        _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
+        Page.new(_items, _next_cursor) do |_c|
+          list_set_skills(tool_set_id: tool_set_id, workspace_id: workspace_id, limit: limit, cursor: _c, query: query, states: states, sort_order: sort_order, request_options: request_options)
+        end
+      end
+
+      # Get a tool set's skill
+      def retrieve_set_skill(id, tool_set_id:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/tool_sets/#{Util.path_param('toolSetId', tool_set_id)}/skills/#{Util.path_param('id', id)}"
+        _data = @core.request(:get, _path, request_options: request_options)
+        Types::ToolSetSkill.from_json(_data)
+      end
+
+      # Omit a tool set's skill
+      def omit_set_skill(id, tool_set_id:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/tool_sets/#{Util.path_param('toolSetId', tool_set_id)}/skills/#{Util.path_param('id', id)}:omit"
+        _data = @core.request(:post, _path, request_options: request_options)
+        Types::ToolSetSkill.from_json(_data)
+      end
+
+      # Restore a tool set's skill
+      def restore_set_skill(id, tool_set_id:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/tool_sets/#{Util.path_param('toolSetId', tool_set_id)}/skills/#{Util.path_param('id', id)}:restore"
+        _data = @core.request(:post, _path, request_options: request_options)
+        Types::ToolSetSkill.from_json(_data)
+      end
+
       # List tools
       def list(tool_set_id, workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, names: nil, states: nil, requires_approval: nil, labels: nil, sort_order: nil, include_info: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)

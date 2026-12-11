@@ -490,15 +490,17 @@ module Cadenya
       end
     end
 
-    class AddAgentVariationMemoryLayerRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :memory_layer_id, :position
+    AddAgentVariationSkillRequestExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, memory_layer_id: nil, position: nil)
+    class AddAgentVariationSkillRequest
+      attr_reader :workspace_id, :agent_id, :variation_id, :skill_id, :execution
+
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, skill_id: nil, execution: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
-        @memory_layer_id = memory_layer_id
-        @position = position
+        @skill_id = skill_id
+        @execution = execution
       end
 
       def self.from_json(data)
@@ -506,8 +508,8 @@ module Cadenya
           workspace_id: data["workspaceId"],
           agent_id: data["agentId"],
           variation_id: data["variationId"],
-          memory_layer_id: data["memoryLayerId"],
-          position: data["position"],
+          skill_id: data["skillId"],
+          execution: data["execution"],
         )
       end
 
@@ -516,8 +518,8 @@ module Cadenya
           workspace_id: Util.plain(@workspace_id),
           agent_id: Util.plain(@agent_id),
           variation_id: Util.plain(@variation_id),
-          memory_layer_id: Util.plain(@memory_layer_id),
-          position: Util.plain(@position),
+          skill_id: Util.plain(@skill_id),
+          execution: Util.plain(@execution),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -866,6 +868,139 @@ module Cadenya
       end
     end
 
+    class AgentSkill
+      attr_reader :metadata, :spec, :info
+
+      def initialize(metadata: nil, spec: nil, info: nil)
+        @metadata = metadata
+        @spec = spec
+        @info = info
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentSkillSpec.from_json(data["spec"]),
+          info: data["info"].nil? ? nil : Types::AgentSkillInfo.from_json(data["info"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          info: Util.plain(@info),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentSkillDetail
+      attr_reader :metadata, :spec, :info, :content
+
+      def initialize(metadata: nil, spec: nil, info: nil, content: nil)
+        @metadata = metadata
+        @spec = spec
+        @info = info
+        @content = content
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentSkillSpec.from_json(data["spec"]),
+          info: data["info"].nil? ? nil : Types::AgentSkillInfo.from_json(data["info"]),
+          content: data["content"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          info: Util.plain(@info),
+          content: Util.plain(@content),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentSkillInfo
+      attr_reader :size_bytes, :content_digest, :agent, :created_by, :variation_count
+
+      def initialize(size_bytes: nil, content_digest: nil, agent: nil, created_by: nil, variation_count: nil)
+        @size_bytes = size_bytes
+        @content_digest = content_digest
+        @agent = agent
+        @created_by = created_by
+        @variation_count = variation_count
+      end
+
+      def self.from_json(data)
+        new(
+          size_bytes: data["sizeBytes"],
+          content_digest: data["contentDigest"],
+          agent: data["agent"].nil? ? nil : Types::BareMetadata.from_json(data["agent"]),
+          created_by: data["createdBy"].nil? ? nil : Types::Profile.from_json(data["createdBy"]),
+          variation_count: data["variationCount"],
+        )
+      end
+
+      def to_h
+        {
+          size_bytes: Util.plain(@size_bytes),
+          content_digest: Util.plain(@content_digest),
+          agent: Util.plain(@agent),
+          created_by: Util.plain(@created_by),
+          variation_count: Util.plain(@variation_count),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentSkillSource
+      attr_reader :agent_skill
+
+      def initialize(agent_skill: nil)
+        @agent_skill = agent_skill
+      end
+
+      def self.from_json(data)
+        new(
+          agent_skill: data["agentSkill"].nil? ? nil : Types::BareMetadata.from_json(data["agentSkill"]),
+        )
+      end
+
+      def to_h
+        {
+          agent_skill: Util.plain(@agent_skill),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentSkillSpec
+      attr_reader :key, :description, :frontmatter
+
+      def initialize(key: nil, description: nil, frontmatter: nil)
+        @key = key
+        @description = description
+        @frontmatter = frontmatter
+      end
+
+      def self.from_json(data)
+        new(
+          key: data["key"],
+          description: data["description"],
+          frontmatter: data["frontmatter"].nil? ? nil : Types::SkillFrontmatter.from_json(data["frontmatter"]),
+        )
+      end
+
+      def to_h
+        {
+          key: Util.plain(@key),
+          description: Util.plain(@description),
+          frontmatter: Util.plain(@frontmatter),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     AgentSpecVariationSelectionMode = ["VARIATION_SELECTION_MODE_UNSPECIFIED", "VARIATION_SELECTION_MODE_RANDOM", "VARIATION_SELECTION_MODE_WEIGHTED"].freeze
 
     class AgentSpec
@@ -936,9 +1071,9 @@ module Cadenya
     end
 
     class AgentVariationInfo
-      attr_reader :tool_count, :tool_set_count, :sub_agent_count, :created_by, :model, :score, :feedback_count, :memory_layer_count, :effective_tool_count, :assignment_metadata, :agent_pool_count
+      attr_reader :tool_count, :tool_set_count, :sub_agent_count, :created_by, :model, :score, :feedback_count, :effective_tool_count, :assignment_metadata, :agent_pool_count, :skill_count
 
-      def initialize(tool_count: nil, tool_set_count: nil, sub_agent_count: nil, created_by: nil, model: nil, score: nil, feedback_count: nil, memory_layer_count: nil, effective_tool_count: nil, assignment_metadata: nil, agent_pool_count: nil)
+      def initialize(tool_count: nil, tool_set_count: nil, sub_agent_count: nil, created_by: nil, model: nil, score: nil, feedback_count: nil, effective_tool_count: nil, assignment_metadata: nil, agent_pool_count: nil, skill_count: nil)
         @tool_count = tool_count
         @tool_set_count = tool_set_count
         @sub_agent_count = sub_agent_count
@@ -946,10 +1081,10 @@ module Cadenya
         @model = model
         @score = score
         @feedback_count = feedback_count
-        @memory_layer_count = memory_layer_count
         @effective_tool_count = effective_tool_count
         @assignment_metadata = assignment_metadata
         @agent_pool_count = agent_pool_count
+        @skill_count = skill_count
       end
 
       def self.from_json(data)
@@ -961,10 +1096,10 @@ module Cadenya
           model: data["model"].nil? ? nil : Types::ResourceMetadata.from_json(data["model"]),
           score: data["score"],
           feedback_count: data["feedbackCount"],
-          memory_layer_count: data["memoryLayerCount"],
           effective_tool_count: data["effectiveToolCount"],
           assignment_metadata: data["assignmentMetadata"].nil? ? nil : (data["assignmentMetadata"]).transform_values { |v| Types::BareMetadata.from_json(v) },
           agent_pool_count: data["agentPoolCount"],
+          skill_count: data["skillCount"],
         )
       end
 
@@ -977,10 +1112,10 @@ module Cadenya
           model: Util.plain(@model),
           score: Util.plain(@score),
           feedback_count: Util.plain(@feedback_count),
-          memory_layer_count: Util.plain(@memory_layer_count),
           effective_tool_count: Util.plain(@effective_tool_count),
           assignment_metadata: Util.plain(@assignment_metadata),
           agent_pool_count: Util.plain(@agent_pool_count),
+          skill_count: Util.plain(@skill_count),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -988,9 +1123,9 @@ module Cadenya
     AgentVariationSpecSubAgentEvents = ["SUB_AGENT_EVENTS_UNSPECIFIED", "SUB_AGENT_EVENTS_NONE", "SUB_AGENT_EVENTS_INTERACTIVE", "SUB_AGENT_EVENTS_ALL"].freeze
 
     class AgentVariationSpec
-      attr_reader :system_prompt_template, :progressive_discovery, :constraints, :description, :model_config, :compaction_config, :first_user_message_template, :assignments, :memory_layer_assignments, :sub_agent_events
+      attr_reader :system_prompt_template, :progressive_discovery, :constraints, :description, :model_config, :compaction_config, :first_user_message_template, :assignments, :sub_agent_events, :skill_assignments
 
-      def initialize(system_prompt_template: nil, progressive_discovery: nil, constraints: nil, description: nil, model_config: nil, compaction_config: nil, first_user_message_template: nil, assignments: nil, memory_layer_assignments: nil, sub_agent_events: nil)
+      def initialize(system_prompt_template: nil, progressive_discovery: nil, constraints: nil, description: nil, model_config: nil, compaction_config: nil, first_user_message_template: nil, assignments: nil, sub_agent_events: nil, skill_assignments: nil)
         @system_prompt_template = system_prompt_template
         @progressive_discovery = progressive_discovery
         @constraints = constraints
@@ -999,8 +1134,8 @@ module Cadenya
         @compaction_config = compaction_config
         @first_user_message_template = first_user_message_template
         @assignments = assignments
-        @memory_layer_assignments = memory_layer_assignments
         @sub_agent_events = sub_agent_events
+        @skill_assignments = skill_assignments
       end
 
       def self.from_json(data)
@@ -1013,8 +1148,8 @@ module Cadenya
           compaction_config: data["compactionConfig"].nil? ? nil : Types::AgentVariationSpec_CompactionConfig.from_json(data["compactionConfig"]),
           first_user_message_template: data["firstUserMessageTemplate"],
           assignments: data["assignments"].nil? ? nil : (data["assignments"]).map { |item| Types.decode_VariationAssignment(item) },
-          memory_layer_assignments: data["memoryLayerAssignments"].nil? ? nil : (data["memoryLayerAssignments"]).map { |item| Types::VariationMemoryLayerAssignment.from_json(item) },
           sub_agent_events: data["subAgentEvents"],
+          skill_assignments: data["skillAssignments"].nil? ? nil : (data["skillAssignments"]).map { |item| Types::VariationSkillAssignment.from_json(item) },
         )
       end
 
@@ -1028,8 +1163,8 @@ module Cadenya
           compaction_config: Util.plain(@compaction_config),
           first_user_message_template: Util.plain(@first_user_message_template),
           assignments: Util.plain(@assignments),
-          memory_layer_assignments: Util.plain(@memory_layer_assignments),
           sub_agent_events: Util.plain(@sub_agent_events),
+          skill_assignments: Util.plain(@skill_assignments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1846,42 +1981,42 @@ module Cadenya
     end
 
     class ContextLengths
-      attr_reader :system_prompt, :skills_memory, :episodic_memory, :available_tools, :tool_definitions, :user_messages, :assistant_messages, :tool_results
+      attr_reader :system_prompt, :episodic_memory, :available_tools, :tool_definitions, :user_messages, :assistant_messages, :tool_results, :skill_catalog
 
-      def initialize(system_prompt: nil, skills_memory: nil, episodic_memory: nil, available_tools: nil, tool_definitions: nil, user_messages: nil, assistant_messages: nil, tool_results: nil)
+      def initialize(system_prompt: nil, episodic_memory: nil, available_tools: nil, tool_definitions: nil, user_messages: nil, assistant_messages: nil, tool_results: nil, skill_catalog: nil)
         @system_prompt = system_prompt
-        @skills_memory = skills_memory
         @episodic_memory = episodic_memory
         @available_tools = available_tools
         @tool_definitions = tool_definitions
         @user_messages = user_messages
         @assistant_messages = assistant_messages
         @tool_results = tool_results
+        @skill_catalog = skill_catalog
       end
 
       def self.from_json(data)
         new(
           system_prompt: data["systemPrompt"],
-          skills_memory: data["skillsMemory"],
           episodic_memory: data["episodicMemory"],
           available_tools: data["availableTools"],
           tool_definitions: data["toolDefinitions"],
           user_messages: data["userMessages"],
           assistant_messages: data["assistantMessages"],
           tool_results: data["toolResults"],
+          skill_catalog: data["skillCatalog"],
         )
       end
 
       def to_h
         {
           system_prompt: Util.plain(@system_prompt),
-          skills_memory: Util.plain(@skills_memory),
           episodic_memory: Util.plain(@episodic_memory),
           available_tools: Util.plain(@available_tools),
           tool_definitions: Util.plain(@tool_definitions),
           user_messages: Util.plain(@user_messages),
           assistant_messages: Util.plain(@assistant_messages),
           tool_results: Util.plain(@tool_results),
+          skill_catalog: Util.plain(@skill_catalog),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2115,6 +2250,38 @@ module Cadenya
       end
     end
 
+    class CreateAgentSkillRequest
+      attr_reader :workspace_id, :agent_id, :metadata, :spec, :content
+
+      def initialize(workspace_id: nil, agent_id: nil, metadata: nil, spec: nil, content: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @metadata = metadata
+        @spec = spec
+        @content = content
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          metadata: data["metadata"].nil? ? nil : Types::CreateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentSkillSpec.from_json(data["spec"]),
+          content: data["content"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          content: Util.plain(@content),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CreateAgentVariationRequest
       attr_reader :workspace_id, :agent_id, :metadata, :spec
 
@@ -2144,10 +2311,12 @@ module Cadenya
       end
     end
 
-    class CreateAndStreamObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :include_deltas
+    CreateAndStreamObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, include_deltas: nil)
+    class CreateAndStreamObjectiveRequest
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :include_deltas
+
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2163,6 +2332,7 @@ module Cadenya
         @pinned_parameters = pinned_parameters
         @client_tools = client_tools
         @system_prompt = system_prompt
+        @sub_agent_inheritance = sub_agent_inheritance
         @include_deltas = include_deltas
       end
 
@@ -2183,6 +2353,7 @@ module Cadenya
           pinned_parameters: data["pinnedParameters"],
           client_tools: data["clientTools"].nil? ? nil : Types::ClientTools.from_json(data["clientTools"]),
           system_prompt: data["systemPrompt"],
+          sub_agent_inheritance: data["subAgentInheritance"],
           include_deltas: data["includeDeltas"],
         )
       end
@@ -2204,6 +2375,7 @@ module Cadenya
           pinned_parameters: Util.plain(@pinned_parameters),
           client_tools: Util.plain(@client_tools),
           system_prompt: Util.plain(@system_prompt),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
           include_deltas: Util.plain(@include_deltas),
         }.reject { |_k, v| v.nil? }
       end
@@ -2363,10 +2535,12 @@ module Cadenya
       end
     end
 
-    class CreateObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt
+    CreateObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil)
+    class CreateObjectiveRequest
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance
+
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2382,6 +2556,7 @@ module Cadenya
         @pinned_parameters = pinned_parameters
         @client_tools = client_tools
         @system_prompt = system_prompt
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
@@ -2401,6 +2576,7 @@ module Cadenya
           pinned_parameters: data["pinnedParameters"],
           client_tools: data["clientTools"].nil? ? nil : Types::ClientTools.from_json(data["clientTools"]),
           system_prompt: data["systemPrompt"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
@@ -2421,22 +2597,27 @@ module Cadenya
           pinned_parameters: Util.plain(@pinned_parameters),
           client_tools: Util.plain(@client_tools),
           system_prompt: Util.plain(@system_prompt),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
 
-    class CreateObjectiveRequest_Secret
-      attr_reader :name, :value
+    CreateObjectiveRequestSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(name: nil, value: nil)
+    class CreateObjectiveRequest_Secret
+      attr_reader :name, :value, :sub_agent_inheritance
+
+      def initialize(name: nil, value: nil, sub_agent_inheritance: nil)
         @name = name
         @value = value
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
           value: data["value"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
@@ -2444,6 +2625,7 @@ module Cadenya
         {
           name: Util.plain(@name),
           value: Util.plain(@value),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2726,18 +2908,22 @@ module Cadenya
       end
     end
 
-    class CreateWidgetSessionRequest_Secret
-      attr_reader :name, :value
+    CreateWidgetSessionRequestSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(name: nil, value: nil)
+    class CreateWidgetSessionRequest_Secret
+      attr_reader :name, :value, :sub_agent_inheritance
+
+      def initialize(name: nil, value: nil, sub_agent_inheritance: nil)
         @name = name
         @value = value
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
           value: data["value"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
@@ -2745,6 +2931,7 @@ module Cadenya
         {
           name: Util.plain(@name),
           value: Util.plain(@value),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3266,6 +3453,29 @@ module Cadenya
       end
     end
 
+    class ListAgentSkillsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::AgentSkill.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ListAgentVariationsResponse
       attr_reader :items, :pagination
 
@@ -3519,6 +3729,29 @@ module Cadenya
       end
     end
 
+    class ListObjectiveSkillsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::ObjectiveSkill.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ListObjectiveToolCallsResponse
       attr_reader :items, :pagination
 
@@ -3714,6 +3947,29 @@ module Cadenya
       def self.from_json(data)
         new(
           items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::ToolSetSecret.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ListToolSetSkillsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::ToolSetSkill.from_json(item) },
           pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
         )
       end
@@ -4168,15 +4424,11 @@ module Cadenya
       end
     end
 
-    MemoryLayerSpecType = ["MEMORY_LAYER_TYPE_UNSPECIFIED", "MEMORY_LAYER_TYPE_EPISODIC", "MEMORY_LAYER_TYPE_SKILLS"].freeze
-
     class MemoryLayerSpec
-      attr_reader :type, :description, :system_managed, :expires_at, :agent_id, :episodic_key, :tenant_id, :subject_id
+      attr_reader :description, :expires_at, :agent_id, :episodic_key, :tenant_id, :subject_id
 
-      def initialize(type: nil, description: nil, system_managed: nil, expires_at: nil, agent_id: nil, episodic_key: nil, tenant_id: nil, subject_id: nil)
-        @type = type
+      def initialize(description: nil, expires_at: nil, agent_id: nil, episodic_key: nil, tenant_id: nil, subject_id: nil)
         @description = description
-        @system_managed = system_managed
         @expires_at = expires_at
         @agent_id = agent_id
         @episodic_key = episodic_key
@@ -4186,9 +4438,7 @@ module Cadenya
 
       def self.from_json(data)
         new(
-          type: data["type"],
           description: data["description"],
-          system_managed: data["systemManaged"],
           expires_at: data["expiresAt"].nil? ? nil : Time.iso8601(data["expiresAt"]),
           agent_id: data["agentId"],
           episodic_key: data["episodicKey"],
@@ -4199,9 +4449,7 @@ module Cadenya
 
       def to_h
         {
-          type: Util.plain(@type),
           description: Util.plain(@description),
-          system_managed: Util.plain(@system_managed),
           expires_at: Util.plain(@expires_at),
           agent_id: Util.plain(@agent_id),
           episodic_key: Util.plain(@episodic_key),
@@ -4478,10 +4726,12 @@ module Cadenya
 
     ObjectiveState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
 
-    class Objective
-      attr_reader :metadata, :config_snapshot, :state, :state_message, :info, :system_prompt, :first_user_message, :parent_objective_id, :secrets, :system_prompt_data, :memory_cascade, :output, :first_user_message_data, :episodic_memory, :pinned_parameters, :system_prompt_overridden
+    ObjectiveSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(metadata: nil, config_snapshot: nil, state: nil, state_message: nil, info: nil, system_prompt: nil, first_user_message: nil, parent_objective_id: nil, secrets: nil, system_prompt_data: nil, memory_cascade: nil, output: nil, first_user_message_data: nil, episodic_memory: nil, pinned_parameters: nil, system_prompt_overridden: nil)
+    class Objective
+      attr_reader :metadata, :config_snapshot, :state, :state_message, :info, :system_prompt, :first_user_message, :parent_objective_id, :secrets, :system_prompt_data, :memory_cascade, :output, :first_user_message_data, :episodic_memory, :pinned_parameters, :system_prompt_overridden, :sub_agent_inheritance, :spawning_skill_id
+
+      def initialize(metadata: nil, config_snapshot: nil, state: nil, state_message: nil, info: nil, system_prompt: nil, first_user_message: nil, parent_objective_id: nil, secrets: nil, system_prompt_data: nil, memory_cascade: nil, output: nil, first_user_message_data: nil, episodic_memory: nil, pinned_parameters: nil, system_prompt_overridden: nil, sub_agent_inheritance: nil, spawning_skill_id: nil)
         @metadata = metadata
         @config_snapshot = config_snapshot
         @state = state
@@ -4498,6 +4748,8 @@ module Cadenya
         @episodic_memory = episodic_memory
         @pinned_parameters = pinned_parameters
         @system_prompt_overridden = system_prompt_overridden
+        @sub_agent_inheritance = sub_agent_inheritance
+        @spawning_skill_id = spawning_skill_id
       end
 
       def self.from_json(data)
@@ -4518,6 +4770,8 @@ module Cadenya
           episodic_memory: data["episodicMemory"].nil? ? nil : Types::ObjectiveEpisodicConfig.from_json(data["episodicMemory"]),
           pinned_parameters: data["pinnedParameters"],
           system_prompt_overridden: data["systemPromptOverridden"],
+          sub_agent_inheritance: data["subAgentInheritance"],
+          spawning_skill_id: data["spawningSkillId"],
         )
       end
 
@@ -4539,6 +4793,8 @@ module Cadenya
           episodic_memory: Util.plain(@episodic_memory),
           pinned_parameters: Util.plain(@pinned_parameters),
           system_prompt_overridden: Util.plain(@system_prompt_overridden),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          spawning_skill_id: Util.plain(@spawning_skill_id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -4968,6 +5224,8 @@ module Cadenya
         Types::ObjectiveEventData_ToolTaskStarted.from_json(data)
       when "toolTaskFinished"
         Types::ObjectiveEventData_ToolTaskFinished.from_json(data)
+      when "skillInvoked"
+        Types::ObjectiveEventData_SkillInvoked.from_json(data)
       else
         raise ArgumentError, "ObjectiveEventData: unknown type #{data["type"].inspect}"
       end
@@ -5238,6 +5496,96 @@ module Cadenya
         Types::ObjectiveQueuedActionData_SubAgentUpdated.from_json(data)
       else
         raise ArgumentError, "ObjectiveQueuedActionData: unknown type #{data["type"].inspect}"
+      end
+    end
+
+    class ObjectiveSkill
+      attr_reader :metadata, :snapshot, :info
+
+      def initialize(metadata: nil, snapshot: nil, info: nil)
+        @metadata = metadata
+        @snapshot = snapshot
+        @info = info
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::BareMetadata.from_json(data["metadata"]),
+          snapshot: data["snapshot"].nil? ? nil : Types.decode_ObjectiveSkillSnapshot(data["snapshot"]),
+          info: data["info"].nil? ? nil : Types::ObjectiveSkillInfo.from_json(data["info"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          snapshot: Util.plain(@snapshot),
+          info: Util.plain(@info),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveSkillDetail
+      attr_reader :metadata, :snapshot, :info, :content
+
+      def initialize(metadata: nil, snapshot: nil, info: nil, content: nil)
+        @metadata = metadata
+        @snapshot = snapshot
+        @info = info
+        @content = content
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::BareMetadata.from_json(data["metadata"]),
+          snapshot: data["snapshot"].nil? ? nil : Types.decode_ObjectiveSkillSnapshot(data["snapshot"]),
+          info: data["info"].nil? ? nil : Types::ObjectiveSkillInfo.from_json(data["info"]),
+          content: data["content"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          snapshot: Util.plain(@snapshot),
+          info: Util.plain(@info),
+          content: Util.plain(@content),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveSkillInfo
+      attr_reader :loaded_at, :sub_objective_ids
+
+      def initialize(loaded_at: nil, sub_objective_ids: nil)
+        @loaded_at = loaded_at
+        @sub_objective_ids = sub_objective_ids
+      end
+
+      def self.from_json(data)
+        new(
+          loaded_at: data["loadedAt"].nil? ? nil : Time.iso8601(data["loadedAt"]),
+          sub_objective_ids: data["subObjectiveIds"],
+        )
+      end
+
+      def to_h
+        {
+          loaded_at: Util.plain(@loaded_at),
+          sub_objective_ids: Util.plain(@sub_objective_ids),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    def self.decode_ObjectiveSkillSnapshot(data)
+      return nil if data.nil? || data["type"].to_s.empty?
+      case data["type"]
+      when "agentSkill"
+        Types::ObjectiveSkillSnapshot_AgentSkill.from_json(data)
+      when "toolSetSkill"
+        Types::ObjectiveSkillSnapshot_ToolSetSkill.from_json(data)
+      else
+        raise ArgumentError, "ObjectiveSkillSnapshot: unknown type #{data["type"].inspect}"
       end
     end
 
@@ -5611,27 +5959,58 @@ module Cadenya
       end
     end
 
-    class Objective_Secret
-      attr_reader :name
+    ObjectiveSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(name: nil)
+    class Objective_Secret
+      attr_reader :name, :sub_agent_inheritance
+
+      def initialize(name: nil, sub_agent_inheritance: nil)
         @name = name
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
       def to_h
         {
           name: Util.plain(@name),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
 
     class OmitToolRequest
+      attr_reader :workspace_id, :tool_set_id, :id
+
+      def initialize(workspace_id: nil, tool_set_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @tool_set_id = tool_set_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          tool_set_id: data["toolSetId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          tool_set_id: Util.plain(@tool_set_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class OmitToolSetSkillRequest
       attr_reader :workspace_id, :tool_set_id, :id
 
       def initialize(workspace_id: nil, tool_set_id: nil, id: nil)
@@ -6009,14 +6388,14 @@ module Cadenya
       end
     end
 
-    class RemoveAgentVariationMemoryLayerRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :memory_layer_id
+    class RemoveAgentVariationSkillRequest
+      attr_reader :workspace_id, :agent_id, :variation_id, :skill_id
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, memory_layer_id: nil)
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, skill_id: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
-        @memory_layer_id = memory_layer_id
+        @skill_id = skill_id
       end
 
       def self.from_json(data)
@@ -6024,7 +6403,7 @@ module Cadenya
           workspace_id: data["workspaceId"],
           agent_id: data["agentId"],
           variation_id: data["variationId"],
-          memory_layer_id: data["memoryLayerId"],
+          skill_id: data["skillId"],
         )
       end
 
@@ -6033,7 +6412,7 @@ module Cadenya
           workspace_id: Util.plain(@workspace_id),
           agent_id: Util.plain(@agent_id),
           variation_id: Util.plain(@variation_id),
-          memory_layer_id: Util.plain(@memory_layer_id),
+          skill_id: Util.plain(@skill_id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6168,6 +6547,32 @@ module Cadenya
     end
 
     class RestoreToolRequest
+      attr_reader :workspace_id, :tool_set_id, :id
+
+      def initialize(workspace_id: nil, tool_set_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @tool_set_id = tool_set_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          tool_set_id: data["toolSetId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          tool_set_id: Util.plain(@tool_set_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RestoreToolSetSkillRequest
       attr_reader :workspace_id, :tool_set_id, :id
 
       def initialize(workspace_id: nil, tool_set_id: nil, id: nil)
@@ -6544,6 +6949,89 @@ module Cadenya
       end
     end
 
+    class SkillFrontmatter
+      attr_reader :license, :compatibility, :metadata
+
+      def initialize(license: nil, compatibility: nil, metadata: nil)
+        @license = license
+        @compatibility = compatibility
+        @metadata = metadata
+      end
+
+      def self.from_json(data)
+        new(
+          license: data["license"],
+          compatibility: data["compatibility"],
+          metadata: data["metadata"],
+        )
+      end
+
+      def to_h
+        {
+          license: Util.plain(@license),
+          compatibility: Util.plain(@compatibility),
+          metadata: Util.plain(@metadata),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    SkillInvokedExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
+
+    class SkillInvoked
+      attr_reader :objective_skill, :execution, :tool_call_id, :sub_objective_id
+
+      def initialize(objective_skill: nil, execution: nil, tool_call_id: nil, sub_objective_id: nil)
+        @objective_skill = objective_skill
+        @execution = execution
+        @tool_call_id = tool_call_id
+        @sub_objective_id = sub_objective_id
+      end
+
+      def self.from_json(data)
+        new(
+          objective_skill: data["objectiveSkill"].nil? ? nil : Types::BareMetadata.from_json(data["objectiveSkill"]),
+          execution: data["execution"],
+          tool_call_id: data["toolCallId"],
+          sub_objective_id: data["subObjectiveId"],
+        )
+      end
+
+      def to_h
+        {
+          objective_skill: Util.plain(@objective_skill),
+          execution: Util.plain(@execution),
+          tool_call_id: Util.plain(@tool_call_id),
+          sub_objective_id: Util.plain(@sub_objective_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class SkillResource
+      attr_reader :uri, :digest, :size_bytes
+
+      def initialize(uri: nil, digest: nil, size_bytes: nil)
+        @uri = uri
+        @digest = digest
+        @size_bytes = size_bytes
+      end
+
+      def self.from_json(data)
+        new(
+          uri: data["uri"],
+          digest: data["digest"],
+          size_bytes: data["sizeBytes"],
+        )
+      end
+
+      def to_h
+        {
+          uri: Util.plain(@uri),
+          digest: Util.plain(@digest),
+          size_bytes: Util.plain(@size_bytes),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class Source_Rule
       attr_reader :id, :name
 
@@ -6610,12 +7098,13 @@ module Cadenya
     end
 
     class SubAgentSpawned
-      attr_reader :agent, :objective, :task
+      attr_reader :agent, :objective, :task, :objective_skill
 
-      def initialize(agent: nil, objective: nil, task: nil)
+      def initialize(agent: nil, objective: nil, task: nil, objective_skill: nil)
         @agent = agent
         @objective = objective
         @task = task
+        @objective_skill = objective_skill
       end
 
       def self.from_json(data)
@@ -6623,6 +7112,7 @@ module Cadenya
           agent: data["agent"].nil? ? nil : Types::ResourceMetadata.from_json(data["agent"]),
           objective: data["objective"].nil? ? nil : Types::OperationMetadata.from_json(data["objective"]),
           task: data["task"],
+          objective_skill: data["objectiveSkill"].nil? ? nil : Types::BareMetadata.from_json(data["objectiveSkill"]),
         )
       end
 
@@ -6631,6 +7121,7 @@ module Cadenya
           agent: Util.plain(@agent),
           objective: Util.plain(@objective),
           task: Util.plain(@task),
+          objective_skill: Util.plain(@objective_skill),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6638,13 +7129,15 @@ module Cadenya
     SubAgentUpdatedStatus = ["STATUS_UNSPECIFIED", "STATUS_PENDING", "STATUS_RUNNING", "STATUS_COMPLETED", "STATUS_FAILED", "STATUS_CANCELLED", "STATUS_WAITING", "STATUS_TIMED_OUT"].freeze
 
     class SubAgentUpdated
-      attr_reader :agent, :objective, :status, :message
+      attr_reader :agent, :objective, :status, :message, :reply, :reply_truncated
 
-      def initialize(agent: nil, objective: nil, status: nil, message: nil)
+      def initialize(agent: nil, objective: nil, status: nil, message: nil, reply: nil, reply_truncated: nil)
         @agent = agent
         @objective = objective
         @status = status
         @message = message
+        @reply = reply
+        @reply_truncated = reply_truncated
       end
 
       def self.from_json(data)
@@ -6653,6 +7146,8 @@ module Cadenya
           objective: data["objective"].nil? ? nil : Types::BareMetadata.from_json(data["objective"]),
           status: data["status"],
           message: data["message"],
+          reply: data["reply"],
+          reply_truncated: data["replyTruncated"],
         )
       end
 
@@ -6662,6 +7157,8 @@ module Cadenya
           objective: Util.plain(@objective),
           status: Util.plain(@status),
           message: Util.plain(@message),
+          reply: Util.plain(@reply),
+          reply_truncated: Util.plain(@reply_truncated),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6821,17 +7318,19 @@ module Cadenya
     end
 
     class SyncCompleted
-      attr_reader :tools_synced, :message
+      attr_reader :tools_synced, :message, :skills_synced
 
-      def initialize(tools_synced: nil, message: nil)
+      def initialize(tools_synced: nil, message: nil, skills_synced: nil)
         @tools_synced = tools_synced
         @message = message
+        @skills_synced = skills_synced
       end
 
       def self.from_json(data)
         new(
           tools_synced: data["toolsSynced"],
           message: data["message"],
+          skills_synced: data["skillsSynced"],
         )
       end
 
@@ -6839,6 +7338,7 @@ module Cadenya
         {
           tools_synced: Util.plain(@tools_synced),
           message: Util.plain(@message),
+          skills_synced: Util.plain(@skills_synced),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -7974,9 +8474,9 @@ module Cadenya
     end
 
     class ToolSetAdapter_MCP
-      attr_reader :url, :headers, :include_tools, :exclude_tools, :tool_approvals, :just_in_time, :elicitation_timeout, :task_timeout
+      attr_reader :url, :headers, :include_tools, :exclude_tools, :tool_approvals, :just_in_time, :elicitation_timeout, :task_timeout, :skills_enabled
 
-      def initialize(url: nil, headers: nil, include_tools: nil, exclude_tools: nil, tool_approvals: nil, just_in_time: nil, elicitation_timeout: nil, task_timeout: nil)
+      def initialize(url: nil, headers: nil, include_tools: nil, exclude_tools: nil, tool_approvals: nil, just_in_time: nil, elicitation_timeout: nil, task_timeout: nil, skills_enabled: nil)
         @url = url
         @headers = headers
         @include_tools = include_tools
@@ -7985,6 +8485,7 @@ module Cadenya
         @just_in_time = just_in_time
         @elicitation_timeout = elicitation_timeout
         @task_timeout = task_timeout
+        @skills_enabled = skills_enabled
       end
 
       def self.from_json(data)
@@ -7997,6 +8498,7 @@ module Cadenya
           just_in_time: data["justInTime"].nil? ? nil : Types::ToolSetAdapter_JustInTime.from_json(data["justInTime"]),
           elicitation_timeout: data["elicitationTimeout"],
           task_timeout: data["taskTimeout"],
+          skills_enabled: data["skillsEnabled"],
         )
       end
 
@@ -8010,6 +8512,7 @@ module Cadenya
           just_in_time: Util.plain(@just_in_time),
           elicitation_timeout: Util.plain(@elicitation_timeout),
           task_timeout: Util.plain(@task_timeout),
+          skills_enabled: Util.plain(@skills_enabled),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -8246,6 +8749,124 @@ module Cadenya
       def to_h
         {
           value: Util.plain(@value),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ToolSetSkillState = ["STATE_UNSPECIFIED", "STATE_AVAILABLE", "STATE_OMITTED", "STATE_ARCHIVED"].freeze
+
+    class ToolSetSkill
+      attr_reader :metadata, :spec, :info, :state
+
+      def initialize(metadata: nil, spec: nil, info: nil, state: nil)
+        @metadata = metadata
+        @spec = spec
+        @info = info
+        @state = state
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::ToolSetSkillSpec.from_json(data["spec"]),
+          info: data["info"].nil? ? nil : Types::ToolSetSkillInfo.from_json(data["info"]),
+          state: data["state"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          info: Util.plain(@info),
+          state: Util.plain(@state),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ToolSetSkillInfo
+      attr_reader :tool_set, :signature, :content_digest, :size_bytes, :created_at
+
+      def initialize(tool_set: nil, signature: nil, content_digest: nil, size_bytes: nil, created_at: nil)
+        @tool_set = tool_set
+        @signature = signature
+        @content_digest = content_digest
+        @size_bytes = size_bytes
+        @created_at = created_at
+      end
+
+      def self.from_json(data)
+        new(
+          tool_set: data["toolSet"].nil? ? nil : Types::ResourceMetadata.from_json(data["toolSet"]),
+          signature: data["signature"],
+          content_digest: data["contentDigest"],
+          size_bytes: data["sizeBytes"],
+          created_at: data["createdAt"].nil? ? nil : Time.iso8601(data["createdAt"]),
+        )
+      end
+
+      def to_h
+        {
+          tool_set: Util.plain(@tool_set),
+          signature: Util.plain(@signature),
+          content_digest: Util.plain(@content_digest),
+          size_bytes: Util.plain(@size_bytes),
+          created_at: Util.plain(@created_at),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ToolSetSkillSource
+      attr_reader :tool_set, :tool_set_skill, :uri
+
+      def initialize(tool_set: nil, tool_set_skill: nil, uri: nil)
+        @tool_set = tool_set
+        @tool_set_skill = tool_set_skill
+        @uri = uri
+      end
+
+      def self.from_json(data)
+        new(
+          tool_set: data["toolSet"].nil? ? nil : Types::BareMetadata.from_json(data["toolSet"]),
+          tool_set_skill: data["toolSetSkill"].nil? ? nil : Types::BareMetadata.from_json(data["toolSetSkill"]),
+          uri: data["uri"],
+        )
+      end
+
+      def to_h
+        {
+          tool_set: Util.plain(@tool_set),
+          tool_set_skill: Util.plain(@tool_set_skill),
+          uri: Util.plain(@uri),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ToolSetSkillSpec
+      attr_reader :uri, :description, :frontmatter, :resources
+
+      def initialize(uri: nil, description: nil, frontmatter: nil, resources: nil)
+        @uri = uri
+        @description = description
+        @frontmatter = frontmatter
+        @resources = resources
+      end
+
+      def self.from_json(data)
+        new(
+          uri: data["uri"],
+          description: data["description"],
+          frontmatter: data["frontmatter"],
+          resources: data["resources"].nil? ? nil : (data["resources"]).map { |item| Types::SkillResource.from_json(item) },
+        )
+      end
+
+      def to_h
+        {
+          uri: Util.plain(@uri),
+          description: Util.plain(@description),
+          frontmatter: Util.plain(@frontmatter),
+          resources: Util.plain(@resources),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -8827,24 +9448,28 @@ module Cadenya
       end
     end
 
-    class UpdateAgentVariationMemoryLayerRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :memory_layer_id, :position
+    class UpdateAgentSkillRequest
+      attr_reader :workspace_id, :agent_id, :id, :metadata, :spec, :content, :update_mask
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, memory_layer_id: nil, position: nil)
+      def initialize(workspace_id: nil, agent_id: nil, id: nil, metadata: nil, spec: nil, content: nil, update_mask: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
-        @variation_id = variation_id
-        @memory_layer_id = memory_layer_id
-        @position = position
+        @id = id
+        @metadata = metadata
+        @spec = spec
+        @content = content
+        @update_mask = update_mask
       end
 
       def self.from_json(data)
         new(
           workspace_id: data["workspaceId"],
           agent_id: data["agentId"],
-          variation_id: data["variationId"],
-          memory_layer_id: data["memoryLayerId"],
-          position: data["position"],
+          id: data["id"],
+          metadata: data["metadata"].nil? ? nil : Types::UpdateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentSkillSpec.from_json(data["spec"]),
+          content: data["content"],
+          update_mask: data["updateMask"],
         )
       end
 
@@ -8852,9 +9477,11 @@ module Cadenya
         {
           workspace_id: Util.plain(@workspace_id),
           agent_id: Util.plain(@agent_id),
-          variation_id: Util.plain(@variation_id),
-          memory_layer_id: Util.plain(@memory_layer_id),
-          position: Util.plain(@position),
+          id: Util.plain(@id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          content: Util.plain(@content),
+          update_mask: Util.plain(@update_mask),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -8890,6 +9517,40 @@ module Cadenya
           metadata: Util.plain(@metadata),
           spec: Util.plain(@spec),
           update_mask: Util.plain(@update_mask),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    UpdateAgentVariationSkillRequestExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
+
+    class UpdateAgentVariationSkillRequest
+      attr_reader :workspace_id, :agent_id, :variation_id, :skill_id, :execution
+
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, skill_id: nil, execution: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @variation_id = variation_id
+        @skill_id = skill_id
+        @execution = execution
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          variation_id: data["variationId"],
+          skill_id: data["skillId"],
+          execution: data["execution"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          variation_id: Util.plain(@variation_id),
+          skill_id: Util.plain(@skill_id),
+          execution: Util.plain(@execution),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -9383,25 +10044,27 @@ module Cadenya
       end
     end
 
-    class VariationMemoryLayerAssignment
-      attr_reader :memory_layer_id, :position
+    VariationSkillAssignmentExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
-      def initialize(memory_layer_id: nil, position: nil)
-        @memory_layer_id = memory_layer_id
-        @position = position
+    class VariationSkillAssignment
+      attr_reader :skill_id, :execution
+
+      def initialize(skill_id: nil, execution: nil)
+        @skill_id = skill_id
+        @execution = execution
       end
 
       def self.from_json(data)
         new(
-          memory_layer_id: data["memoryLayerId"],
-          position: data["position"],
+          skill_id: data["skillId"],
+          execution: data["execution"],
         )
       end
 
       def to_h
         {
-          memory_layer_id: Util.plain(@memory_layer_id),
-          position: Util.plain(@position),
+          skill_id: Util.plain(@skill_id),
+          execution: Util.plain(@execution),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -9502,7 +10165,7 @@ module Cadenya
 
     WebhookDeliveryDataStatus = ["WEBHOOK_DELIVERY_STATUS_UNSPECIFIED", "WEBHOOK_DELIVERY_STATUS_PENDING", "WEBHOOK_DELIVERY_STATUS_COMPLETED", "WEBHOOK_DELIVERY_STATUS_FAILED", "WEBHOOK_DELIVERY_STATUS_DISABLED"].freeze
 
-    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED"].freeze
+    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED"].freeze
 
     class WebhookDeliveryData
       attr_reader :agent_id, :objective_id, :objective_event_id, :webhook_url, :webhook_id, :status, :attempt_count, :last_attempt_at, :http_status_code, :error_message, :latency_ms, :event_type, :response_headers, :response_content_length
@@ -9753,10 +10416,12 @@ module Cadenya
       end
     end
 
-    class WidgetSessionSpec
-      attr_reader :widget_id, :tenant, :subject, :expires_at, :token, :token_expires_at, :pinned_parameters
+    WidgetSessionSpecSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(widget_id: nil, tenant: nil, subject: nil, expires_at: nil, token: nil, token_expires_at: nil, pinned_parameters: nil)
+    class WidgetSessionSpec
+      attr_reader :widget_id, :tenant, :subject, :expires_at, :token, :token_expires_at, :pinned_parameters, :sub_agent_inheritance
+
+      def initialize(widget_id: nil, tenant: nil, subject: nil, expires_at: nil, token: nil, token_expires_at: nil, pinned_parameters: nil, sub_agent_inheritance: nil)
         @widget_id = widget_id
         @tenant = tenant
         @subject = subject
@@ -9764,6 +10429,7 @@ module Cadenya
         @token = token
         @token_expires_at = token_expires_at
         @pinned_parameters = pinned_parameters
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
@@ -9775,6 +10441,7 @@ module Cadenya
           token: data["token"],
           token_expires_at: data["tokenExpiresAt"].nil? ? nil : Time.iso8601(data["tokenExpiresAt"]),
           pinned_parameters: data["pinnedParameters"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
@@ -9787,26 +10454,32 @@ module Cadenya
           token: Util.plain(@token),
           token_expires_at: Util.plain(@token_expires_at),
           pinned_parameters: Util.plain(@pinned_parameters),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
 
-    class WidgetSession_Secret
-      attr_reader :name
+    WidgetSessionSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
-      def initialize(name: nil)
+    class WidgetSession_Secret
+      attr_reader :name, :sub_agent_inheritance
+
+      def initialize(name: nil, sub_agent_inheritance: nil)
         @name = name
+        @sub_agent_inheritance = sub_agent_inheritance
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
+          sub_agent_inheritance: data["subAgentInheritance"],
         )
       end
 
       def to_h
         {
           name: Util.plain(@name),
+          sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -11536,6 +12209,29 @@ module Cadenya
       end
     end
 
+    class ObjectiveEventData_SkillInvoked
+      attr_reader :type, :skill_invoked
+
+      def initialize(type: nil, skill_invoked: nil)
+        @type = type
+        @skill_invoked = skill_invoked
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          skill_invoked: data["skillInvoked"].nil? ? nil : Types::SkillInvoked.from_json(data["skillInvoked"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          skill_invoked: Util.plain(@skill_invoked),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CallableTool_Tool
       attr_reader :type, :tool, :client_tool
 
@@ -11878,6 +12574,86 @@ module Cadenya
         {
           type: Util.plain(@type),
           audio: Util.plain(@audio),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ObjectiveSkillSnapshotAgentSkillExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
+
+    class ObjectiveSkillSnapshot_AgentSkill
+      attr_reader :type, :agent_skill, :key, :description, :execution, :content_digest, :size_bytes
+
+      def initialize(type: nil, agent_skill: nil, key: nil, description: nil, execution: nil, content_digest: nil, size_bytes: nil)
+        @type = type
+        @agent_skill = agent_skill
+        @key = key
+        @description = description
+        @execution = execution
+        @content_digest = content_digest
+        @size_bytes = size_bytes
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_skill: data["agentSkill"].nil? ? nil : Types::AgentSkillSource.from_json(data["agentSkill"]),
+          key: data["key"],
+          description: data["description"],
+          execution: data["execution"],
+          content_digest: data["contentDigest"],
+          size_bytes: data["sizeBytes"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_skill: Util.plain(@agent_skill),
+          key: Util.plain(@key),
+          description: Util.plain(@description),
+          execution: Util.plain(@execution),
+          content_digest: Util.plain(@content_digest),
+          size_bytes: Util.plain(@size_bytes),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    ObjectiveSkillSnapshotToolSetSkillExecution = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
+
+    class ObjectiveSkillSnapshot_ToolSetSkill
+      attr_reader :type, :tool_set_skill, :key, :description, :execution, :content_digest, :size_bytes
+
+      def initialize(type: nil, tool_set_skill: nil, key: nil, description: nil, execution: nil, content_digest: nil, size_bytes: nil)
+        @type = type
+        @tool_set_skill = tool_set_skill
+        @key = key
+        @description = description
+        @execution = execution
+        @content_digest = content_digest
+        @size_bytes = size_bytes
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_set_skill: data["toolSetSkill"].nil? ? nil : Types::ToolSetSkillSource.from_json(data["toolSetSkill"]),
+          key: data["key"],
+          description: data["description"],
+          execution: data["execution"],
+          content_digest: data["contentDigest"],
+          size_bytes: data["sizeBytes"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_set_skill: Util.plain(@tool_set_skill),
+          key: Util.plain(@key),
+          description: Util.plain(@description),
+          execution: Util.plain(@execution),
+          content_digest: Util.plain(@content_digest),
+          size_bytes: Util.plain(@size_bytes),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -12614,13 +13390,17 @@ module Cadenya
 
     AgentServiceListAgentFeedbackSentiment = ["FEEDBACK_SENTIMENT_UNSPECIFIED", "FEEDBACK_SENTIMENT_POSITIVE", "FEEDBACK_SENTIMENT_NEGATIVE"].freeze
 
-    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED"].freeze
+    AddAgentVariationSkillRequestExecution2 = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
-    MemoryServiceListMemoryLayersType = ["MEMORY_LAYER_TYPE_UNSPECIFIED", "MEMORY_LAYER_TYPE_EPISODIC", "MEMORY_LAYER_TYPE_SKILLS"].freeze
+    UpdateAgentVariationSkillRequestExecution2 = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
+
+    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED"].freeze
 
     ModelServiceListModelsState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED"].freeze
 
     ObjectiveServiceListObjectivesState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
+
+    CreateObjectiveRequestSubAgentInheritance2 = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     ObjectiveServiceListObjectiveElicitationsState = ["OBJECTIVE_ELICITATION_STATE_UNSPECIFIED", "OBJECTIVE_ELICITATION_STATE_CREATED", "OBJECTIVE_ELICITATION_STATE_PENDING", "OBJECTIVE_ELICITATION_STATE_RESPONDED", "OBJECTIVE_ELICITATION_STATE_EXPIRED", "OBJECTIVE_ELICITATION_STATE_CANCELLED"].freeze
 
@@ -12632,7 +13412,11 @@ module Cadenya
 
     ObjectiveServiceListObjectiveToolCallsExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_INPUT", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_TASK"].freeze
 
+    CreateAndStreamObjectiveRequestSubAgentInheritance2 = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
+
     ToolServiceListToolSetsState = ["STATE_UNSPECIFIED", "STATE_ACTIVE", "STATE_ARCHIVED"].freeze
+
+    ToolServiceListToolSetSkillsStates = ["STATE_UNSPECIFIED", "STATE_AVAILABLE", "STATE_OMITTED", "STATE_ARCHIVED"].freeze
 
     ToolServiceListToolsStates = ["STATE_UNSPECIFIED", "STATE_AVAILABLE", "STATE_OMITTED", "STATE_ARCHIVED"].freeze
 
@@ -12840,6 +13624,16 @@ module Cadenya
       encode_fields(ENCODE_AGENT_SCHEDULE_SPEC_SCHEDULE, data)
     end
 
+    ENCODE_AGENT_SKILL_SPEC = {
+      "key" => ["key", nil],
+      "description" => ["description", nil],
+      "frontmatter" => ["frontmatter", ->(_v) { encode_SkillFrontmatter(_v) }],
+    }.freeze
+
+    def self.encode_AgentSkillSpec(data)
+      encode_fields(ENCODE_AGENT_SKILL_SPEC, data)
+    end
+
     ENCODE_AGENT_SPEC = {
       "description" => ["description", nil],
       "webhook_events_url" => ["webhookEventsUrl", nil],
@@ -12876,10 +13670,10 @@ module Cadenya
       "first_user_message_template" => ["firstUserMessageTemplate", nil],
       "firstUserMessageTemplate" => ["firstUserMessageTemplate", nil],
       "assignments" => ["assignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationAssignment(_v) }).call(_i) } : _v }],
-      "memory_layer_assignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationMemoryLayerAssignment(_v) }).call(_i) } : _v }],
-      "memoryLayerAssignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationMemoryLayerAssignment(_v) }).call(_i) } : _v }],
       "sub_agent_events" => ["subAgentEvents", nil],
       "subAgentEvents" => ["subAgentEvents", nil],
+      "skill_assignments" => ["skillAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationSkillAssignment(_v) }).call(_i) } : _v }],
+      "skillAssignments" => ["skillAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_VariationSkillAssignment(_v) }).call(_i) } : _v }],
     }.freeze
 
     def self.encode_AgentVariationSpec(data)
@@ -13106,6 +13900,8 @@ module Cadenya
     ENCODE_CREATE_OBJECTIVE_REQUEST_SECRET = {
       "name" => ["name", nil],
       "value" => ["value", nil],
+      "sub_agent_inheritance" => ["subAgentInheritance", nil],
+      "subAgentInheritance" => ["subAgentInheritance", nil],
     }.freeze
 
     def self.encode_CreateObjectiveRequest_Secret(data)
@@ -13136,6 +13932,8 @@ module Cadenya
     ENCODE_CREATE_WIDGET_SESSION_REQUEST_SECRET = {
       "name" => ["name", nil],
       "value" => ["value", nil],
+      "sub_agent_inheritance" => ["subAgentInheritance", nil],
+      "subAgentInheritance" => ["subAgentInheritance", nil],
     }.freeze
 
     def self.encode_CreateWidgetSessionRequest_Secret(data)
@@ -13225,11 +14023,14 @@ module Cadenya
     end
 
     ENCODE_MEMORY_LAYER_SPEC = {
-      "type" => ["type", nil],
       "description" => ["description", nil],
+      "agent_id" => ["agentId", nil],
+      "agentId" => ["agentId", nil],
+      "episodic_key" => ["episodicKey", nil],
+      "episodicKey" => ["episodicKey", nil],
     }.freeze
 
-    DROP_MEMORY_LAYER_SPEC = ["agentId", "agent_id", "episodicKey", "episodic_key", "expiresAt", "expires_at", "subjectId", "subject_id", "systemManaged", "system_managed", "tenantId", "tenant_id"].freeze
+    DROP_MEMORY_LAYER_SPEC = ["expiresAt", "expires_at", "subjectId", "subject_id", "tenantId", "tenant_id"].freeze
 
     def self.encode_MemoryLayerSpec(data)
       encode_fields(ENCODE_MEMORY_LAYER_SPEC, data, drop: DROP_MEMORY_LAYER_SPEC)
@@ -13458,6 +14259,16 @@ module Cadenya
       encode_fields(ENCODE_SET_TOOL_CALL_CONTENT_REQUEST_TEXT_BLOCK, data)
     end
 
+    ENCODE_SKILL_FRONTMATTER = {
+      "license" => ["license", nil],
+      "compatibility" => ["compatibility", nil],
+      "metadata" => ["metadata", nil],
+    }.freeze
+
+    def self.encode_SkillFrontmatter(data)
+      encode_fields(ENCODE_SKILL_FRONTMATTER, data)
+    end
+
     ENCODE_SUBJECT_ASSERTION = {
       "id" => ["id", nil],
       "name" => ["name", nil],
@@ -13668,6 +14479,8 @@ module Cadenya
       "elicitationTimeout" => ["elicitationTimeout", nil],
       "task_timeout" => ["taskTimeout", nil],
       "taskTimeout" => ["taskTimeout", nil],
+      "skills_enabled" => ["skillsEnabled", nil],
+      "skillsEnabled" => ["skillsEnabled", nil],
     }.freeze
 
     def self.encode_ToolSetAdapter_MCP(data)
@@ -13853,14 +14666,14 @@ module Cadenya
       end
     end
 
-    ENCODE_VARIATION_MEMORY_LAYER_ASSIGNMENT = {
-      "memory_layer_id" => ["memoryLayerId", nil],
-      "memoryLayerId" => ["memoryLayerId", nil],
-      "position" => ["position", nil],
+    ENCODE_VARIATION_SKILL_ASSIGNMENT = {
+      "skill_id" => ["skillId", nil],
+      "skillId" => ["skillId", nil],
+      "execution" => ["execution", nil],
     }.freeze
 
-    def self.encode_VariationMemoryLayerAssignment(data)
-      encode_fields(ENCODE_VARIATION_MEMORY_LAYER_ASSIGNMENT, data)
+    def self.encode_VariationSkillAssignment(data)
+      encode_fields(ENCODE_VARIATION_SKILL_ASSIGNMENT, data)
     end
 
     ENCODE_VERTEX_CONFIG = {
@@ -13882,6 +14695,8 @@ module Cadenya
       "expiresAt" => ["expiresAt", nil],
       "pinned_parameters" => ["pinnedParameters", nil],
       "pinnedParameters" => ["pinnedParameters", nil],
+      "sub_agent_inheritance" => ["subAgentInheritance", nil],
+      "subAgentInheritance" => ["subAgentInheritance", nil],
     }.freeze
 
     DROP_WIDGET_SESSION_SPEC = ["token", "tokenExpiresAt", "token_expires_at"].freeze
