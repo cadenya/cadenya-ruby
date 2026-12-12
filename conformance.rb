@@ -154,6 +154,12 @@ run("ObjectiveService_CompactObjective") { client.objectives.compact("sample", w
 run("ObjectiveService_ContinueObjective") { client.objectives.continue("sample", workspace_id: "sample", message: "sample", enqueue: true) }
 run("ObjectiveService_InterruptObjective") { client.objectives.interrupt("sample", workspace_id: "sample") }
 run("ObjectiveEventStreamsService_CreateAndStreamObjective") { check_stream(client.objectives.create_and_stream(workspace_id: "sample", agent_id: "sample", variation_id: "sample", metadata: {"external_id" => "sample"}, system_prompt_data: {}, first_user_message: "sample", secrets: [{}], memory_cascade: [{"memory_layer_id" => "sample"}], first_user_message_data: {}, episodic_memory: {"key" => "sample"}, tenant: {"id" => "sample"}, subject: {"id" => "sample"}, pinned_parameters: {}, client_tools: {"definitions" => [{"name" => "sample"}]}, system_prompt: "sample", sub_agent_inheritance: "SUB_AGENT_INHERITANCE_NONE", include_deltas: true)) }
+run("RevisionService_ListRevisions") { check_page(client.revisions.list(workspace_id: "sample", limit: 1, cursor: "sample", resource_type: "sample", resource_id: "sample", profile_id: "sample", action: "REVISION_ACTION_CREATE", state: "STATE_APPLIED", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", owner_id: "sample", sort_order: "sample")) }
+run("RevisionService_CreateRevision") { client.revisions.create(workspace_id: "sample", resource_id: "sample", parent_id: "sample", description: "sample", snapshot: {"agent" => {"metadata" => {"external_id" => "sample", "labels" => {}, "name" => "sample"}, "spec" => {}}, "type" => "agent"}) }
+run("RevisionService_GetRevision") { client.revisions.retrieve("sample", workspace_id: "sample", include_base: true) }
+run("RevisionService_ApproveRevision") { client.revisions.approve("sample", workspace_id: "sample", validate_only: true) }
+run("RevisionService_RejectRevision") { client.revisions.reject("sample", workspace_id: "sample") }
+run("RevisionService_RestoreRevision") { client.revisions.restore("sample", workspace_id: "sample", validate_only: true) }
 run("SearchService_SearchToolsOrToolSets") { client.tool_search.search_or_sets(workspace_id: "sample", query: "sample") }
 run("TenantService_ListTenants") { check_page(client.tenants.list(workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", labels: "sample", sort_order: "sample", include_info: true)) }
 run("TenantService_GetTenant") { client.tenants.retrieve("sample", workspace_id: "sample", include_info: true) }

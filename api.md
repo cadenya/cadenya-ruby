@@ -665,6 +665,39 @@ Create an objective and stream its events
 client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
 ```
 
+## client.revisions
+
+List revisions
+
+```ruby
+client.revisions.list(workspace_id: nil, limit: nil, cursor: nil, resource_type: nil, resource_id: nil, profile_id: nil, action: nil, state: nil, created_after: nil, created_before: nil, owner_id: nil, sort_order: nil) # => Cadenya::Page of Cadenya::Types::Revision
+```
+Propose a change
+
+```ruby
+client.revisions.create(resource_id:, snapshot:, workspace_id: nil, parent_id: nil, description: nil) # => Cadenya::Types::RevisionDetail
+```
+Get a revision by ID
+
+```ruby
+client.revisions.retrieve(id, workspace_id: nil, include_base: nil) # => Cadenya::Types::RevisionDetail
+```
+Approve a proposed revision
+
+```ruby
+client.revisions.approve(id, workspace_id: nil, validate_only: nil) # => Cadenya::Types::RevisionDetail
+```
+Reject a proposed revision
+
+```ruby
+client.revisions.reject(id, workspace_id: nil) # => Cadenya::Types::Revision
+```
+Restore a revision
+
+```ruby
+client.revisions.restore(id, workspace_id: nil, validate_only: nil) # => Cadenya::Types::RevisionDetail
+```
+
 ## client.tool_search
 
 Search for tools or tool sets
