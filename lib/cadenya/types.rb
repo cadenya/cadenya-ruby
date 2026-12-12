@@ -1290,6 +1290,32 @@ module Cadenya
       end
     end
 
+    class ApproveRevisionRequest
+      attr_reader :workspace_id, :id, :validate_only
+
+      def initialize(workspace_id: nil, id: nil, validate_only: nil)
+        @workspace_id = workspace_id
+        @id = id
+        @validate_only = validate_only
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+          validate_only: data["validateOnly"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+          validate_only: Util.plain(@validate_only),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class ApproveToolCallRequest
       attr_reader :workspace_id, :objective_id, :tool_call_id
 
@@ -2679,6 +2705,38 @@ module Cadenya
       end
     end
 
+    class CreateRevisionRequest
+      attr_reader :workspace_id, :resource_id, :parent_id, :description, :snapshot
+
+      def initialize(workspace_id: nil, resource_id: nil, parent_id: nil, description: nil, snapshot: nil)
+        @workspace_id = workspace_id
+        @resource_id = resource_id
+        @parent_id = parent_id
+        @description = description
+        @snapshot = snapshot
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          resource_id: data["resourceId"],
+          parent_id: data["parentId"],
+          description: data["description"],
+          snapshot: data["snapshot"].nil? ? nil : Types.decode_RevisionSnapshot(data["snapshot"]),
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          resource_id: Util.plain(@resource_id),
+          parent_id: Util.plain(@parent_id),
+          description: Util.plain(@description),
+          snapshot: Util.plain(@snapshot),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CreateToolRequest
       attr_reader :workspace_id, :tool_set_id, :metadata, :spec
 
@@ -3832,6 +3890,29 @@ module Cadenya
       def self.from_json(data)
         new(
           items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::Profile.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ListRevisionsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::Revision.from_json(item) },
           pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
         )
       end
@@ -6349,6 +6430,29 @@ module Cadenya
       end
     end
 
+    class RejectRevisionRequest
+      attr_reader :workspace_id, :id
+
+      def initialize(workspace_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class RemoveAPIKeyWorkspaceRequest
       attr_reader :id, :workspace_id
 
@@ -6469,9 +6573,9 @@ module Cadenya
     end
 
     class ResourceMetadata
-      attr_reader :id, :account_id, :workspace_id, :name, :external_id, :labels, :profile_id, :created_at, :updated_at
+      attr_reader :id, :account_id, :workspace_id, :name, :external_id, :labels, :profile_id, :created_at, :updated_at, :revision
 
-      def initialize(id: nil, account_id: nil, workspace_id: nil, name: nil, external_id: nil, labels: nil, profile_id: nil, created_at: nil, updated_at: nil)
+      def initialize(id: nil, account_id: nil, workspace_id: nil, name: nil, external_id: nil, labels: nil, profile_id: nil, created_at: nil, updated_at: nil, revision: nil)
         @id = id
         @account_id = account_id
         @workspace_id = workspace_id
@@ -6481,6 +6585,7 @@ module Cadenya
         @profile_id = profile_id
         @created_at = created_at
         @updated_at = updated_at
+        @revision = revision
       end
 
       def self.from_json(data)
@@ -6494,6 +6599,7 @@ module Cadenya
           profile_id: data["profileId"],
           created_at: data["createdAt"].nil? ? nil : Time.iso8601(data["createdAt"]),
           updated_at: data["updatedAt"].nil? ? nil : Time.iso8601(data["updatedAt"]),
+          revision: data["revision"],
         )
       end
 
@@ -6508,6 +6614,7 @@ module Cadenya
           profile_id: Util.plain(@profile_id),
           created_at: Util.plain(@created_at),
           updated_at: Util.plain(@updated_at),
+          revision: Util.plain(@revision),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6542,6 +6649,32 @@ module Cadenya
           elicitation_id: Util.plain(@elicitation_id),
           action: Util.plain(@action),
           content: Util.plain(@content),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RestoreRevisionRequest
+      attr_reader :workspace_id, :id, :validate_only
+
+      def initialize(workspace_id: nil, id: nil, validate_only: nil)
+        @workspace_id = workspace_id
+        @id = id
+        @validate_only = validate_only
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+          validate_only: data["validateOnly"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+          validate_only: Util.plain(@validate_only),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6641,6 +6774,184 @@ module Cadenya
         {
           id: Util.plain(@id),
         }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    RevisionState = ["STATE_UNSPECIFIED", "STATE_APPLIED", "STATE_PROPOSED", "STATE_APPROVED", "STATE_REJECTED"].freeze
+
+    class Revision
+      attr_reader :metadata, :info, :state
+
+      def initialize(metadata: nil, info: nil, state: nil)
+        @metadata = metadata
+        @info = info
+        @state = state
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::OperationMetadata.from_json(data["metadata"]),
+          info: data["info"].nil? ? nil : Types::RevisionInfo.from_json(data["info"]),
+          state: data["state"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          info: Util.plain(@info),
+          state: Util.plain(@state),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    RevisionDetailState = ["STATE_UNSPECIFIED", "STATE_APPLIED", "STATE_PROPOSED", "STATE_APPROVED", "STATE_REJECTED"].freeze
+
+    class RevisionDetail
+      attr_reader :metadata, :info, :state, :snapshot, :base_snapshot
+
+      def initialize(metadata: nil, info: nil, state: nil, snapshot: nil, base_snapshot: nil)
+        @metadata = metadata
+        @info = info
+        @state = state
+        @snapshot = snapshot
+        @base_snapshot = base_snapshot
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::OperationMetadata.from_json(data["metadata"]),
+          info: data["info"].nil? ? nil : Types::RevisionInfo.from_json(data["info"]),
+          state: data["state"],
+          snapshot: data["snapshot"].nil? ? nil : Types.decode_RevisionSnapshot(data["snapshot"]),
+          base_snapshot: data["baseSnapshot"].nil? ? nil : Types.decode_RevisionSnapshot(data["baseSnapshot"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          info: Util.plain(@info),
+          state: Util.plain(@state),
+          snapshot: Util.plain(@snapshot),
+          base_snapshot: Util.plain(@base_snapshot),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    RevisionInfoAction = ["REVISION_ACTION_UNSPECIFIED", "REVISION_ACTION_CREATE", "REVISION_ACTION_UPDATE", "REVISION_ACTION_DELETE", "REVISION_ACTION_STATE_CHANGE", "REVISION_ACTION_RESTORE", "REVISION_ACTION_APPROVE", "REVISION_ACTION_BASELINE"].freeze
+
+    RevisionInfoRestoreScope = ["REVISION_RESTORE_SCOPE_UNSPECIFIED", "REVISION_RESTORE_SCOPE_NONE", "REVISION_RESTORE_SCOPE_METADATA", "REVISION_RESTORE_SCOPE_FULL"].freeze
+
+    class RevisionInfo
+      attr_reader :resource_type, :resource_id, :parent_id, :revision, :action, :profile, :api_key_id, :objective_id, :changed_paths, :source_revision_id, :size_bytes, :base_revision, :description, :decided_by, :decided_at, :stale, :restore_scope, :owner_id, :resource_name
+
+      def initialize(resource_type: nil, resource_id: nil, parent_id: nil, revision: nil, action: nil, profile: nil, api_key_id: nil, objective_id: nil, changed_paths: nil, source_revision_id: nil, size_bytes: nil, base_revision: nil, description: nil, decided_by: nil, decided_at: nil, stale: nil, restore_scope: nil, owner_id: nil, resource_name: nil)
+        @resource_type = resource_type
+        @resource_id = resource_id
+        @parent_id = parent_id
+        @revision = revision
+        @action = action
+        @profile = profile
+        @api_key_id = api_key_id
+        @objective_id = objective_id
+        @changed_paths = changed_paths
+        @source_revision_id = source_revision_id
+        @size_bytes = size_bytes
+        @base_revision = base_revision
+        @description = description
+        @decided_by = decided_by
+        @decided_at = decided_at
+        @stale = stale
+        @restore_scope = restore_scope
+        @owner_id = owner_id
+        @resource_name = resource_name
+      end
+
+      def self.from_json(data)
+        new(
+          resource_type: data["resourceType"],
+          resource_id: data["resourceId"],
+          parent_id: data["parentId"],
+          revision: data["revision"],
+          action: data["action"],
+          profile: data["profile"].nil? ? nil : Types::Profile.from_json(data["profile"]),
+          api_key_id: data["apiKeyId"],
+          objective_id: data["objectiveId"],
+          changed_paths: data["changedPaths"],
+          source_revision_id: data["sourceRevisionId"],
+          size_bytes: data["sizeBytes"],
+          base_revision: data["baseRevision"],
+          description: data["description"],
+          decided_by: data["decidedBy"].nil? ? nil : Types::Profile.from_json(data["decidedBy"]),
+          decided_at: data["decidedAt"].nil? ? nil : Time.iso8601(data["decidedAt"]),
+          stale: data["stale"],
+          restore_scope: data["restoreScope"],
+          owner_id: data["ownerId"],
+          resource_name: data["resourceName"],
+        )
+      end
+
+      def to_h
+        {
+          resource_type: Util.plain(@resource_type),
+          resource_id: Util.plain(@resource_id),
+          parent_id: Util.plain(@parent_id),
+          revision: Util.plain(@revision),
+          action: Util.plain(@action),
+          profile: Util.plain(@profile),
+          api_key_id: Util.plain(@api_key_id),
+          objective_id: Util.plain(@objective_id),
+          changed_paths: Util.plain(@changed_paths),
+          source_revision_id: Util.plain(@source_revision_id),
+          size_bytes: Util.plain(@size_bytes),
+          base_revision: Util.plain(@base_revision),
+          description: Util.plain(@description),
+          decided_by: Util.plain(@decided_by),
+          decided_at: Util.plain(@decided_at),
+          stale: Util.plain(@stale),
+          restore_scope: Util.plain(@restore_scope),
+          owner_id: Util.plain(@owner_id),
+          resource_name: Util.plain(@resource_name),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    def self.decode_RevisionSnapshot(data)
+      return nil if data.nil? || data["type"].to_s.empty?
+      case data["type"]
+      when "agent"
+        Types::RevisionSnapshot_Agent.from_json(data)
+      when "agentVariation"
+        Types::RevisionSnapshot_AgentVariation.from_json(data)
+      when "agentSkill"
+        Types::RevisionSnapshot_AgentSkill.from_json(data)
+      when "memoryLayer"
+        Types::RevisionSnapshot_MemoryLayer.from_json(data)
+      when "memoryEntry"
+        Types::RevisionSnapshot_MemoryEntry.from_json(data)
+      when "toolSet"
+        Types::RevisionSnapshot_ToolSet.from_json(data)
+      when "tool"
+        Types::RevisionSnapshot_Tool.from_json(data)
+      when "toolSetSkill"
+        Types::RevisionSnapshot_ToolSetSkill.from_json(data)
+      when "toolSetSecret"
+        Types::RevisionSnapshot_ToolSetSecret.from_json(data)
+      when "workspaceSecret"
+        Types::RevisionSnapshot_WorkspaceSecret.from_json(data)
+      when "aiProviderKey"
+        Types::RevisionSnapshot_AiProviderKey.from_json(data)
+      when "widget"
+        Types::RevisionSnapshot_Widget.from_json(data)
+      when "agentPool"
+        Types::RevisionSnapshot_AgentPool.from_json(data)
+      when "agentSchedule"
+        Types::RevisionSnapshot_AgentSchedule.from_json(data)
+      when "model"
+        Types::RevisionSnapshot_Model.from_json(data)
+      else
+        raise ArgumentError, "RevisionSnapshot: unknown type #{data["type"].inspect}"
       end
     end
 
@@ -13351,6 +13662,351 @@ module Cadenya
       end
     end
 
+    class RevisionSnapshot_Agent
+      attr_reader :type, :agent
+
+      def initialize(type: nil, agent: nil)
+        @type = type
+        @agent = agent
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent: data["agent"].nil? ? nil : Types::Agent.from_json(data["agent"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent: Util.plain(@agent),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_AgentVariation
+      attr_reader :type, :agent_variation
+
+      def initialize(type: nil, agent_variation: nil)
+        @type = type
+        @agent_variation = agent_variation
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_variation: data["agentVariation"].nil? ? nil : Types::AgentVariation.from_json(data["agentVariation"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_variation: Util.plain(@agent_variation),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_AgentSkill
+      attr_reader :type, :agent_skill
+
+      def initialize(type: nil, agent_skill: nil)
+        @type = type
+        @agent_skill = agent_skill
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_skill: data["agentSkill"].nil? ? nil : Types::AgentSkillDetail.from_json(data["agentSkill"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_skill: Util.plain(@agent_skill),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_MemoryLayer
+      attr_reader :type, :memory_layer
+
+      def initialize(type: nil, memory_layer: nil)
+        @type = type
+        @memory_layer = memory_layer
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          memory_layer: data["memoryLayer"].nil? ? nil : Types::MemoryLayer.from_json(data["memoryLayer"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          memory_layer: Util.plain(@memory_layer),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_MemoryEntry
+      attr_reader :type, :memory_entry
+
+      def initialize(type: nil, memory_entry: nil)
+        @type = type
+        @memory_entry = memory_entry
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          memory_entry: data["memoryEntry"].nil? ? nil : Types::MemoryEntryDetail.from_json(data["memoryEntry"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          memory_entry: Util.plain(@memory_entry),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_ToolSet
+      attr_reader :type, :tool_set
+
+      def initialize(type: nil, tool_set: nil)
+        @type = type
+        @tool_set = tool_set
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_set: data["toolSet"].nil? ? nil : Types::ToolSet.from_json(data["toolSet"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_set: Util.plain(@tool_set),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_Tool
+      attr_reader :type, :tool
+
+      def initialize(type: nil, tool: nil)
+        @type = type
+        @tool = tool
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool: data["tool"].nil? ? nil : Types::Tool.from_json(data["tool"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool: Util.plain(@tool),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_ToolSetSkill
+      attr_reader :type, :tool_set_skill
+
+      def initialize(type: nil, tool_set_skill: nil)
+        @type = type
+        @tool_set_skill = tool_set_skill
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_set_skill: data["toolSetSkill"].nil? ? nil : Types::ToolSetSkill.from_json(data["toolSetSkill"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_set_skill: Util.plain(@tool_set_skill),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_ToolSetSecret
+      attr_reader :type, :tool_set_secret
+
+      def initialize(type: nil, tool_set_secret: nil)
+        @type = type
+        @tool_set_secret = tool_set_secret
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_set_secret: data["toolSetSecret"].nil? ? nil : Types::ToolSetSecret.from_json(data["toolSetSecret"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_set_secret: Util.plain(@tool_set_secret),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_WorkspaceSecret
+      attr_reader :type, :workspace_secret
+
+      def initialize(type: nil, workspace_secret: nil)
+        @type = type
+        @workspace_secret = workspace_secret
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          workspace_secret: data["workspaceSecret"].nil? ? nil : Types::WorkspaceSecret.from_json(data["workspaceSecret"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          workspace_secret: Util.plain(@workspace_secret),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_AiProviderKey
+      attr_reader :type, :ai_provider_key
+
+      def initialize(type: nil, ai_provider_key: nil)
+        @type = type
+        @ai_provider_key = ai_provider_key
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          ai_provider_key: data["aiProviderKey"].nil? ? nil : Types::AIProviderKey.from_json(data["aiProviderKey"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          ai_provider_key: Util.plain(@ai_provider_key),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_Widget
+      attr_reader :type, :widget
+
+      def initialize(type: nil, widget: nil)
+        @type = type
+        @widget = widget
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          widget: data["widget"].nil? ? nil : Types::Widget.from_json(data["widget"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          widget: Util.plain(@widget),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_AgentPool
+      attr_reader :type, :agent_pool
+
+      def initialize(type: nil, agent_pool: nil)
+        @type = type
+        @agent_pool = agent_pool
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_pool: data["agentPool"].nil? ? nil : Types::AgentPool.from_json(data["agentPool"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_pool: Util.plain(@agent_pool),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_AgentSchedule
+      attr_reader :type, :agent_schedule
+
+      def initialize(type: nil, agent_schedule: nil)
+        @type = type
+        @agent_schedule = agent_schedule
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_schedule: data["agentSchedule"].nil? ? nil : Types::AgentSchedule.from_json(data["agentSchedule"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_schedule: Util.plain(@agent_schedule),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RevisionSnapshot_Model
+      attr_reader :type, :model
+
+      def initialize(type: nil, model: nil)
+        @type = type
+        @model = model
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          model: data["model"].nil? ? nil : Types::Model.from_json(data["model"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          model: Util.plain(@model),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     WidgetSessionErrorReason = ["TOKEN_EXPIRED", "SESSION_REVOKED", "SESSION_EXPIRED", "SESSION_EXHAUSTED"].freeze
 
     class WidgetSessionErrorInfo
@@ -13413,6 +14069,10 @@ module Cadenya
     ObjectiveServiceListObjectiveToolCallsExecutionStatus = ["TOOL_CALL_EXECUTION_STATUS_UNSPECIFIED", "TOOL_CALL_EXECUTION_STATUS_PENDING", "TOOL_CALL_EXECUTION_STATUS_RUNNING", "TOOL_CALL_EXECUTION_STATUS_COMPLETED", "TOOL_CALL_EXECUTION_STATUS_ERRORED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_CONTENT", "TOOL_CALL_EXECUTION_STATUS_INTERRUPTED", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_INPUT", "TOOL_CALL_EXECUTION_STATUS_WAITING_FOR_TASK"].freeze
 
     CreateAndStreamObjectiveRequestSubAgentInheritance2 = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
+
+    RevisionServiceListRevisionsAction = ["REVISION_ACTION_UNSPECIFIED", "REVISION_ACTION_CREATE", "REVISION_ACTION_UPDATE", "REVISION_ACTION_DELETE", "REVISION_ACTION_STATE_CHANGE", "REVISION_ACTION_RESTORE", "REVISION_ACTION_APPROVE", "REVISION_ACTION_BASELINE"].freeze
+
+    RevisionServiceListRevisionsState = ["STATE_UNSPECIFIED", "STATE_APPLIED", "STATE_PROPOSED", "STATE_APPROVED", "STATE_REJECTED"].freeze
 
     ToolServiceListToolSetsState = ["STATE_UNSPECIFIED", "STATE_ACTIVE", "STATE_ARCHIVED"].freeze
 
@@ -13501,6 +14161,17 @@ module Cadenya
       end
     end
 
+    ENCODE_AI_PROVIDER_CREDENTIAL_FIELD_STATUS = {
+      "name" => ["name", nil],
+      "sensitive" => ["sensitive", nil],
+      "configured" => ["configured", nil],
+      "value" => ["value", nil],
+    }.freeze
+
+    def self.encode_AIProviderCredentialFieldStatus(data)
+      encode_fields(ENCODE_AI_PROVIDER_CREDENTIAL_FIELD_STATUS, data)
+    end
+
     ENCODE_AI_PROVIDER_CREDENTIAL_PATCH = {
       "credentials" => ["credentials", ->(_v) { encode_AIProviderCredential(_v) }],
       "clear_fields" => ["clearFields", nil],
@@ -13509,6 +14180,35 @@ module Cadenya
 
     def self.encode_AIProviderCredentialPatch(data)
       encode_fields(ENCODE_AI_PROVIDER_CREDENTIAL_PATCH, data)
+    end
+
+    ENCODE_AI_PROVIDER_CREDENTIAL_STATUS = {
+      "type" => ["type", nil],
+      "fields" => ["fields", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AIProviderCredentialFieldStatus(_v) }).call(_i) } : _v }],
+    }.freeze
+
+    def self.encode_AIProviderCredentialStatus(data)
+      encode_fields(ENCODE_AI_PROVIDER_CREDENTIAL_STATUS, data)
+    end
+
+    ENCODE_AI_PROVIDER_KEY = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AIProviderKeySpec(_v) }],
+    }.freeze
+
+    DROP_AI_PROVIDER_KEY = ["info"].freeze
+
+    def self.encode_AIProviderKey(data)
+      encode_fields(ENCODE_AI_PROVIDER_KEY, data, drop: DROP_AI_PROVIDER_KEY)
+    end
+
+    ENCODE_AI_PROVIDER_KEY_INFO = {
+    }.freeze
+
+    DROP_AI_PROVIDER_KEY_INFO = ["credentialStatus", "credential_status", "disabledModelCount", "disabled_model_count", "enabledModelCount", "enabled_model_count", "isPromotional", "is_promotional", "modelManagement", "model_management"].freeze
+
+    def self.encode_AIProviderKeyInfo(data)
+      encode_fields(ENCODE_AI_PROVIDER_KEY_INFO, data, drop: DROP_AI_PROVIDER_KEY_INFO)
     end
 
     ENCODE_AI_PROVIDER_KEY_SPEC = {
@@ -13545,6 +14245,19 @@ module Cadenya
       encode_fields(ENCODE_API_KEY_WORKSPACE_ASSIGNMENT, data)
     end
 
+    ENCODE_ACCOUNT_RESOURCE_METADATA = {
+      "name" => ["name", nil],
+      "external_id" => ["externalId", nil],
+      "externalId" => ["externalId", nil],
+      "labels" => ["labels", nil],
+    }.freeze
+
+    DROP_ACCOUNT_RESOURCE_METADATA = ["accountId", "account_id", "createdAt", "created_at", "id", "profileId", "profile_id"].freeze
+
+    def self.encode_AccountResourceMetadata(data)
+      encode_fields(ENCODE_ACCOUNT_RESOURCE_METADATA, data, drop: DROP_ACCOUNT_RESOURCE_METADATA)
+    end
+
     def self.encode_AddAgentVariationAssignmentRequest(data)
       data = data.to_h if !data.is_a?(Hash) && data.class.name.to_s.start_with?(name.split("::").first + "::Types")
       unless data.is_a?(Hash)
@@ -13565,6 +14278,39 @@ module Cadenya
       end
     end
 
+    ENCODE_AGENT = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentSpec(_v) }],
+    }.freeze
+
+    DROP_AGENT = ["info", "state"].freeze
+
+    def self.encode_Agent(data)
+      encode_fields(ENCODE_AGENT, data, drop: DROP_AGENT)
+    end
+
+    ENCODE_AGENT_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_AGENT_INFO = ["variationCount", "variation_count"].freeze
+
+    def self.encode_AgentInfo(data)
+      encode_fields(ENCODE_AGENT_INFO, data, drop: DROP_AGENT_INFO)
+    end
+
+    ENCODE_AGENT_POOL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentPoolSpec(_v) }],
+    }.freeze
+
+    DROP_AGENT_POOL = ["info", "state"].freeze
+
+    def self.encode_AgentPool(data)
+      encode_fields(ENCODE_AGENT_POOL, data, drop: DROP_AGENT_POOL)
+    end
+
     ENCODE_AGENT_POOL_ASSIGNMENT = {
       "agent_id" => ["agentId", nil],
       "agentId" => ["agentId", nil],
@@ -13572,6 +14318,17 @@ module Cadenya
 
     def self.encode_AgentPoolAssignment(data)
       encode_fields(ENCODE_AGENT_POOL_ASSIGNMENT, data)
+    end
+
+    ENCODE_AGENT_POOL_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_AGENT_POOL_INFO = ["assignedAgents", "assigned_agents"].freeze
+
+    def self.encode_AgentPoolInfo(data)
+      encode_fields(ENCODE_AGENT_POOL_INFO, data, drop: DROP_AGENT_POOL_INFO)
     end
 
     ENCODE_AGENT_POOL_SPEC = {
@@ -13594,6 +14351,28 @@ module Cadenya
 
     def self.encode_AgentPoolUpdateSpec(data)
       encode_fields(ENCODE_AGENT_POOL_UPDATE_SPEC, data)
+    end
+
+    ENCODE_AGENT_SCHEDULE = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentScheduleSpec(_v) }],
+    }.freeze
+
+    DROP_AGENT_SCHEDULE = ["info", "state"].freeze
+
+    def self.encode_AgentSchedule(data)
+      encode_fields(ENCODE_AGENT_SCHEDULE, data, drop: DROP_AGENT_SCHEDULE)
+    end
+
+    ENCODE_AGENT_SCHEDULE_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_AGENT_SCHEDULE_INFO = ["lastFireAt", "lastObjectiveId", "lastSkipReason", "lastSkippedAt", "last_fire_at", "last_objective_id", "last_skip_reason", "last_skipped_at", "nextFireAt", "next_fire_at", "totalFires", "total_fires"].freeze
+
+    def self.encode_AgentScheduleInfo(data)
+      encode_fields(ENCODE_AGENT_SCHEDULE_INFO, data, drop: DROP_AGENT_SCHEDULE_INFO)
     end
 
     ENCODE_AGENT_SCHEDULE_SPEC = {
@@ -13622,6 +14401,28 @@ module Cadenya
 
     def self.encode_AgentScheduleSpec_Schedule(data)
       encode_fields(ENCODE_AGENT_SCHEDULE_SPEC_SCHEDULE, data)
+    end
+
+    ENCODE_AGENT_SKILL_DETAIL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentSkillSpec(_v) }],
+    }.freeze
+
+    DROP_AGENT_SKILL_DETAIL = ["content", "info"].freeze
+
+    def self.encode_AgentSkillDetail(data)
+      encode_fields(ENCODE_AGENT_SKILL_DETAIL, data, drop: DROP_AGENT_SKILL_DETAIL)
+    end
+
+    ENCODE_AGENT_SKILL_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_AGENT_SKILL_INFO = ["agent", "contentDigest", "content_digest", "sizeBytes", "size_bytes", "variationCount", "variation_count"].freeze
+
+    def self.encode_AgentSkillInfo(data)
+      encode_fields(ENCODE_AGENT_SKILL_INFO, data, drop: DROP_AGENT_SKILL_INFO)
     end
 
     ENCODE_AGENT_SKILL_SPEC = {
@@ -13654,6 +14455,31 @@ module Cadenya
 
     def self.encode_AgentSpec(data)
       encode_fields(ENCODE_AGENT_SPEC, data)
+    end
+
+    ENCODE_AGENT_VARIATION = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentVariationSpec(_v) }],
+    }.freeze
+
+    DROP_AGENT_VARIATION = ["info"].freeze
+
+    def self.encode_AgentVariation(data)
+      encode_fields(ENCODE_AGENT_VARIATION, data, drop: DROP_AGENT_VARIATION)
+    end
+
+    ENCODE_AGENT_VARIATION_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "score" => ["score", nil],
+      "feedback_count" => ["feedbackCount", nil],
+      "feedbackCount" => ["feedbackCount", nil],
+    }.freeze
+
+    DROP_AGENT_VARIATION_INFO = ["agentPoolCount", "agent_pool_count", "assignmentMetadata", "assignment_metadata", "effectiveToolCount", "effective_tool_count", "model", "skillCount", "skill_count", "subAgentCount", "sub_agent_count", "toolCount", "toolSetCount", "tool_count", "tool_set_count"].freeze
+
+    def self.encode_AgentVariationInfo(data)
+      encode_fields(ENCODE_AGENT_VARIATION_INFO, data, drop: DROP_AGENT_VARIATION_INFO)
     end
 
     ENCODE_AGENT_VARIATION_SPEC = {
@@ -13758,6 +14584,15 @@ module Cadenya
 
     def self.encode_AutoModeQuestion(data)
       encode_fields(ENCODE_AUTO_MODE_QUESTION, data)
+    end
+
+    ENCODE_BARE_METADATA = {
+    }.freeze
+
+    DROP_BARE_METADATA = ["id", "name"].freeze
+
+    def self.encode_BareMetadata(data)
+      encode_fields(ENCODE_BARE_METADATA, data, drop: DROP_BARE_METADATA)
     end
 
     ENCODE_BEDROCK_CONFIG = {
@@ -14010,6 +14845,38 @@ module Cadenya
       end
     end
 
+    ENCODE_MEMORY_ENTRY_DETAIL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_MemoryEntrySpec(_v) }],
+      "content" => ["content", nil],
+    }.freeze
+
+    DROP_MEMORY_ENTRY_DETAIL = ["info"].freeze
+
+    def self.encode_MemoryEntryDetail(data)
+      encode_fields(ENCODE_MEMORY_ENTRY_DETAIL, data, drop: DROP_MEMORY_ENTRY_DETAIL)
+    end
+
+    ENCODE_MEMORY_ENTRY_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_MEMORY_ENTRY_INFO = ["memoryLayer", "memory_layer"].freeze
+
+    def self.encode_MemoryEntryInfo(data)
+      encode_fields(ENCODE_MEMORY_ENTRY_INFO, data, drop: DROP_MEMORY_ENTRY_INFO)
+    end
+
+    ENCODE_MEMORY_ENTRY_SPEC = {
+      "key" => ["key", nil],
+      "description" => ["description", nil],
+    }.freeze
+
+    def self.encode_MemoryEntrySpec(data)
+      encode_fields(ENCODE_MEMORY_ENTRY_SPEC, data)
+    end
+
     ENCODE_MEMORY_ENTRY_UPDATE_SPEC = {
       "key" => ["key", nil],
       "description" => ["description", nil],
@@ -14020,6 +14887,28 @@ module Cadenya
 
     def self.encode_MemoryEntryUpdateSpec(data)
       encode_fields(ENCODE_MEMORY_ENTRY_UPDATE_SPEC, data)
+    end
+
+    ENCODE_MEMORY_LAYER = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_MemoryLayerSpec(_v) }],
+    }.freeze
+
+    DROP_MEMORY_LAYER = ["info"].freeze
+
+    def self.encode_MemoryLayer(data)
+      encode_fields(ENCODE_MEMORY_LAYER, data, drop: DROP_MEMORY_LAYER)
+    end
+
+    ENCODE_MEMORY_LAYER_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_MEMORY_LAYER_INFO = ["agent", "entryCount", "entry_count", "lastUsedAt", "last_used_at", "subject", "tenant"].freeze
+
+    def self.encode_MemoryLayerInfo(data)
+      encode_fields(ENCODE_MEMORY_LAYER_INFO, data, drop: DROP_MEMORY_LAYER_INFO)
     end
 
     ENCODE_MEMORY_LAYER_SPEC = {
@@ -14045,6 +14934,39 @@ module Cadenya
 
     def self.encode_MemoryReference(data)
       encode_fields(ENCODE_MEMORY_REFERENCE, data)
+    end
+
+    ENCODE_MODEL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ModelSpec(_v) }],
+    }.freeze
+
+    DROP_MODEL = ["basePricing", "base_pricing", "info", "pricingOverride", "pricing_override", "provenance", "state"].freeze
+
+    def self.encode_Model(data)
+      encode_fields(ENCODE_MODEL, data, drop: DROP_MODEL)
+    end
+
+    ENCODE_MODEL_BASE_PRICING = {
+      "input_price_per_million_tokens" => ["inputPricePerMillionTokens", nil],
+      "inputPricePerMillionTokens" => ["inputPricePerMillionTokens", nil],
+      "output_price_per_million_tokens" => ["outputPricePerMillionTokens", nil],
+      "outputPricePerMillionTokens" => ["outputPricePerMillionTokens", nil],
+      "cached_input_price_per_million_tokens" => ["cachedInputPricePerMillionTokens", nil],
+      "cachedInputPricePerMillionTokens" => ["cachedInputPricePerMillionTokens", nil],
+    }.freeze
+
+    def self.encode_ModelBasePricing(data)
+      encode_fields(ENCODE_MODEL_BASE_PRICING, data)
+    end
+
+    ENCODE_MODEL_INFO = {
+    }.freeze
+
+    DROP_MODEL_INFO = ["agentVariationCount", "agent_variation_count", "aiProviderKey", "ai_provider_key", "lastUsedAt", "last_used_at"].freeze
+
+    def self.encode_ModelInfo(data)
+      encode_fields(ENCODE_MODEL_INFO, data, drop: DROP_MODEL_INFO)
     end
 
     ENCODE_MODEL_PRICING_OVERRIDE = {
@@ -14157,6 +15079,25 @@ module Cadenya
       encode_fields(ENCODE_OPEN_ROUTER_CONFIG, data)
     end
 
+    ENCODE_PROFILE = {
+      "metadata" => ["metadata", ->(_v) { encode_AccountResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ProfileSpec(_v) }],
+    }.freeze
+
+    def self.encode_Profile(data)
+      encode_fields(ENCODE_PROFILE, data)
+    end
+
+    ENCODE_PROFILE_SPEC = {
+      "email" => ["email", nil],
+      "name" => ["name", nil],
+      "type" => ["type", nil],
+    }.freeze
+
+    def self.encode_ProfileSpec(data)
+      encode_fields(ENCODE_PROFILE_SPEC, data)
+    end
+
     def self.encode_RemoveAgentVariationAssignmentRequest(data)
       data = data.to_h if !data.is_a?(Hash) && data.class.name.to_s.start_with?(name.split("::").first + "::Types")
       unless data.is_a?(Hash)
@@ -14172,6 +15113,61 @@ module Cadenya
         (->(_v) { encode_RemoveAgentVariationAssignmentRequest_SubAgentId(_v) }).call(data)
       when "agentPoolId"
         (->(_v) { encode_RemoveAgentVariationAssignmentRequest_AgentPoolId(_v) }).call(data)
+      else
+        data
+      end
+    end
+
+    ENCODE_RESOURCE_METADATA = {
+      "name" => ["name", nil],
+      "external_id" => ["externalId", nil],
+      "externalId" => ["externalId", nil],
+      "labels" => ["labels", nil],
+    }.freeze
+
+    DROP_RESOURCE_METADATA = ["accountId", "account_id", "createdAt", "created_at", "id", "profileId", "profile_id", "revision", "updatedAt", "updated_at", "workspaceId", "workspace_id"].freeze
+
+    def self.encode_ResourceMetadata(data)
+      encode_fields(ENCODE_RESOURCE_METADATA, data, drop: DROP_RESOURCE_METADATA)
+    end
+
+    def self.encode_RevisionSnapshot(data)
+      data = data.to_h if !data.is_a?(Hash) && data.class.name.to_s.start_with?(name.split("::").first + "::Types")
+      unless data.is_a?(Hash)
+        raise TypeError, "expected a Hash (or a decoded Types value object), got #{data.class}"
+      end
+
+      case data["type"] || data[:type]
+      when "agent"
+        (->(_v) { encode_RevisionSnapshot_Agent(_v) }).call(data)
+      when "agentVariation"
+        (->(_v) { encode_RevisionSnapshot_AgentVariation(_v) }).call(data)
+      when "agentSkill"
+        (->(_v) { encode_RevisionSnapshot_AgentSkill(_v) }).call(data)
+      when "memoryLayer"
+        (->(_v) { encode_RevisionSnapshot_MemoryLayer(_v) }).call(data)
+      when "memoryEntry"
+        (->(_v) { encode_RevisionSnapshot_MemoryEntry(_v) }).call(data)
+      when "toolSet"
+        (->(_v) { encode_RevisionSnapshot_ToolSet(_v) }).call(data)
+      when "tool"
+        (->(_v) { encode_RevisionSnapshot_Tool(_v) }).call(data)
+      when "toolSetSkill"
+        (->(_v) { encode_RevisionSnapshot_ToolSetSkill(_v) }).call(data)
+      when "toolSetSecret"
+        (->(_v) { encode_RevisionSnapshot_ToolSetSecret(_v) }).call(data)
+      when "workspaceSecret"
+        (->(_v) { encode_RevisionSnapshot_WorkspaceSecret(_v) }).call(data)
+      when "aiProviderKey"
+        (->(_v) { encode_RevisionSnapshot_AiProviderKey(_v) }).call(data)
+      when "widget"
+        (->(_v) { encode_RevisionSnapshot_Widget(_v) }).call(data)
+      when "agentPool"
+        (->(_v) { encode_RevisionSnapshot_AgentPool(_v) }).call(data)
+      when "agentSchedule"
+        (->(_v) { encode_RevisionSnapshot_AgentSchedule(_v) }).call(data)
+      when "model"
+        (->(_v) { encode_RevisionSnapshot_Model(_v) }).call(data)
       else
         data
       end
@@ -14269,6 +15265,24 @@ module Cadenya
       encode_fields(ENCODE_SKILL_FRONTMATTER, data)
     end
 
+    ENCODE_SKILL_RESOURCE = {
+    }.freeze
+
+    DROP_SKILL_RESOURCE = ["digest", "sizeBytes", "size_bytes", "uri"].freeze
+
+    def self.encode_SkillResource(data)
+      encode_fields(ENCODE_SKILL_RESOURCE, data, drop: DROP_SKILL_RESOURCE)
+    end
+
+    ENCODE_SOURCE_RULE = {
+      "id" => ["id", nil],
+      "name" => ["name", nil],
+    }.freeze
+
+    def self.encode_Source_Rule(data)
+      encode_fields(ENCODE_SOURCE_RULE, data)
+    end
+
     ENCODE_SUBJECT_ASSERTION = {
       "id" => ["id", nil],
       "name" => ["name", nil],
@@ -14276,6 +15290,15 @@ module Cadenya
 
     def self.encode_SubjectAssertion(data)
       encode_fields(ENCODE_SUBJECT_ASSERTION, data)
+    end
+
+    ENCODE_SUBJECT_REFERENCE = {
+    }.freeze
+
+    DROP_SUBJECT_REFERENCE = ["externalId", "external_id", "id", "name"].freeze
+
+    def self.encode_SubjectReference(data)
+      encode_fields(ENCODE_SUBJECT_REFERENCE, data, drop: DROP_SUBJECT_REFERENCE)
     end
 
     ENCODE_SWAP_MODEL_ON_VARIATIONS_REQUEST_MODEL_SWAP = {
@@ -14300,6 +15323,26 @@ module Cadenya
       encode_fields(ENCODE_TENANT_ASSERTION, data)
     end
 
+    ENCODE_TENANT_REFERENCE = {
+    }.freeze
+
+    DROP_TENANT_REFERENCE = ["externalId", "external_id", "id", "name"].freeze
+
+    def self.encode_TenantReference(data)
+      encode_fields(ENCODE_TENANT_REFERENCE, data, drop: DROP_TENANT_REFERENCE)
+    end
+
+    ENCODE_TOOL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ToolSpec(_v) }],
+    }.freeze
+
+    DROP_TOOL = ["info", "state"].freeze
+
+    def self.encode_Tool(data)
+      encode_fields(ENCODE_TOOL, data, drop: DROP_TOOL)
+    end
+
     ENCODE_TOOL_ACTIONS = {
       "parameter_actions" => ["parameterActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolParameterAction(_v) }).call(_i) } : _v }],
       "parameterActions" => ["parameterActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolParameterAction(_v) }).call(_i) } : _v }],
@@ -14313,6 +15356,101 @@ module Cadenya
 
     def self.encode_ToolActions(data)
       encode_fields(ENCODE_TOOL_ACTIONS, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE = {
+      "parameters" => ["parameters", nil],
+      "parameter_actions" => ["parameterActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_ParameterAction(_v) }).call(_i) } : _v }],
+      "parameterActions" => ["parameterActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_ParameterAction(_v) }).call(_i) } : _v }],
+      "result_actions" => ["resultActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_ResultAction(_v) }).call(_i) } : _v }],
+      "resultActions" => ["resultActions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_ResultAction(_v) }).call(_i) } : _v }],
+      "auto_mode" => ["autoMode", ->(_v) { encode_ToolEffective_AutoMode(_v) }],
+      "autoMode" => ["autoMode", ->(_v) { encode_ToolEffective_AutoMode(_v) }],
+      "widget_argument_exposure" => ["widgetArgumentExposure", ->(_v) { encode_ToolEffective_WidgetArgumentExposure(_v) }],
+      "widgetArgumentExposure" => ["widgetArgumentExposure", ->(_v) { encode_ToolEffective_WidgetArgumentExposure(_v) }],
+      "requires_approval" => ["requiresApproval", nil],
+      "requiresApproval" => ["requiresApproval", nil],
+      "rule_errors" => ["ruleErrors", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_RuleError(_v) }).call(_i) } : _v }],
+      "ruleErrors" => ["ruleErrors", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ToolEffective_RuleError(_v) }).call(_i) } : _v }],
+    }.freeze
+
+    def self.encode_ToolEffective(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_AUTO_MODE = {
+      "config" => ["config", ->(_v) { encode_AutoModeConfig(_v) }],
+      "source" => ["source", ->(_v) { encode_ToolEffective_Source(_v) }],
+    }.freeze
+
+    def self.encode_ToolEffective_AutoMode(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_AUTO_MODE, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_PARAMETER_ACTION = {
+      "action" => ["action", ->(_v) { encode_ToolParameterAction(_v) }],
+      "source" => ["source", ->(_v) { encode_ToolEffective_Source(_v) }],
+    }.freeze
+
+    def self.encode_ToolEffective_ParameterAction(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_PARAMETER_ACTION, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_RESULT_ACTION = {
+      "action" => ["action", ->(_v) { encode_ToolResultAction(_v) }],
+      "source" => ["source", ->(_v) { encode_ToolEffective_Source(_v) }],
+    }.freeze
+
+    def self.encode_ToolEffective_ResultAction(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_RESULT_ACTION, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_RULE_ERROR = {
+      "rule" => ["rule", ->(_v) { encode_Source_Rule(_v) }],
+      "message" => ["message", nil],
+      "applied" => ["applied", nil],
+    }.freeze
+
+    def self.encode_ToolEffective_RuleError(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_RULE_ERROR, data)
+    end
+
+    def self.encode_ToolEffective_Source(data)
+      data = data.to_h if !data.is_a?(Hash) && data.class.name.to_s.start_with?(name.split("::").first + "::Types")
+      unless data.is_a?(Hash)
+        raise TypeError, "expected a Hash (or a decoded Types value object), got #{data.class}"
+      end
+
+      case data["type"] || data[:type]
+      when "rule"
+        (->(_v) { encode_ToolEffective_Source_Rule(_v) }).call(data)
+      when "tool"
+        (->(_v) { encode_ToolEffective_Source_Tool(_v) }).call(data)
+      else
+        data
+      end
+    end
+
+    ENCODE_TOOL_EFFECTIVE_WIDGET_ARGUMENT_EXPOSURE = {
+      "enabled" => ["enabled", nil],
+      "source" => ["source", ->(_v) { encode_ToolEffective_Source(_v) }],
+    }.freeze
+
+    def self.encode_ToolEffective_WidgetArgumentExposure(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_WIDGET_ARGUMENT_EXPOSURE, data)
+    end
+
+    ENCODE_TOOL_INFO = {
+      "tool_set" => ["toolSet", ->(_v) { encode_ResourceMetadata(_v) }],
+      "toolSet" => ["toolSet", ->(_v) { encode_ResourceMetadata(_v) }],
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_TOOL_INFO = ["effective", "signature"].freeze
+
+    def self.encode_ToolInfo(data)
+      encode_fields(ENCODE_TOOL_INFO, data, drop: DROP_TOOL_INFO)
     end
 
     def self.encode_ToolParameterAction(data)
@@ -14388,6 +15526,17 @@ module Cadenya
 
     def self.encode_ToolResultAction_Transform(data)
       encode_fields(ENCODE_TOOL_RESULT_ACTION_TRANSFORM, data)
+    end
+
+    ENCODE_TOOL_SET = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ToolSetSpec(_v) }],
+    }.freeze
+
+    DROP_TOOL_SET = ["clientToolsAgentId", "client_tools_agent_id", "info", "state"].freeze
+
+    def self.encode_ToolSet(data)
+      encode_fields(ENCODE_TOOL_SET, data, drop: DROP_TOOL_SET)
     end
 
     def self.encode_ToolSetAdapter(data)
@@ -14534,12 +15683,80 @@ module Cadenya
       encode_fields(ENCODE_TOOL_SET_ADAPTER_TOOL_FILTER, data)
     end
 
+    ENCODE_TOOL_SET_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "available_tools" => ["availableTools", nil],
+      "availableTools" => ["availableTools", nil],
+      "omitted_tools" => ["omittedTools", nil],
+      "omittedTools" => ["omittedTools", nil],
+    }.freeze
+
+    DROP_TOOL_SET_INFO = ["agentCount", "agent_count", "consecutiveFailureCount", "consecutive_failure_count", "lastSync", "lastSyncError", "last_sync", "last_sync_error", "syncDisabled", "sync_disabled", "toolCount", "tool_count"].freeze
+
+    def self.encode_ToolSetInfo(data)
+      encode_fields(ENCODE_TOOL_SET_INFO, data, drop: DROP_TOOL_SET_INFO)
+    end
+
+    ENCODE_TOOL_SET_SECRET = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ToolSetSecretSpec(_v) }],
+    }.freeze
+
+    DROP_TOOL_SET_SECRET = ["info"].freeze
+
+    def self.encode_ToolSetSecret(data)
+      encode_fields(ENCODE_TOOL_SET_SECRET, data, drop: DROP_TOOL_SET_SECRET)
+    end
+
+    ENCODE_TOOL_SET_SECRET_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_TOOL_SET_SECRET_INFO = ["lastUsedAt", "last_used_at"].freeze
+
+    def self.encode_ToolSetSecretInfo(data)
+      encode_fields(ENCODE_TOOL_SET_SECRET_INFO, data, drop: DROP_TOOL_SET_SECRET_INFO)
+    end
+
     ENCODE_TOOL_SET_SECRET_SPEC = {
       "value" => ["value", nil],
     }.freeze
 
     def self.encode_ToolSetSecretSpec(data)
       encode_fields(ENCODE_TOOL_SET_SECRET_SPEC, data)
+    end
+
+    ENCODE_TOOL_SET_SKILL = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_ToolSetSkillSpec(_v) }],
+    }.freeze
+
+    DROP_TOOL_SET_SKILL = ["info", "state"].freeze
+
+    def self.encode_ToolSetSkill(data)
+      encode_fields(ENCODE_TOOL_SET_SKILL, data, drop: DROP_TOOL_SET_SKILL)
+    end
+
+    ENCODE_TOOL_SET_SKILL_INFO = {
+      "tool_set" => ["toolSet", ->(_v) { encode_ResourceMetadata(_v) }],
+      "toolSet" => ["toolSet", ->(_v) { encode_ResourceMetadata(_v) }],
+    }.freeze
+
+    DROP_TOOL_SET_SKILL_INFO = ["contentDigest", "content_digest", "createdAt", "created_at", "signature", "sizeBytes", "size_bytes"].freeze
+
+    def self.encode_ToolSetSkillInfo(data)
+      encode_fields(ENCODE_TOOL_SET_SKILL_INFO, data, drop: DROP_TOOL_SET_SKILL_INFO)
+    end
+
+    ENCODE_TOOL_SET_SKILL_SPEC = {
+    }.freeze
+
+    DROP_TOOL_SET_SKILL_SPEC = ["description", "frontmatter", "resources", "uri"].freeze
+
+    def self.encode_ToolSetSkillSpec(data)
+      encode_fields(ENCODE_TOOL_SET_SKILL_SPEC, data, drop: DROP_TOOL_SET_SKILL_SPEC)
     end
 
     ENCODE_TOOL_SET_SPEC = {
@@ -14686,6 +15903,28 @@ module Cadenya
       encode_fields(ENCODE_VERTEX_CONFIG, data)
     end
 
+    ENCODE_WIDGET = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_WidgetSpec(_v) }],
+    }.freeze
+
+    DROP_WIDGET = ["info", "state"].freeze
+
+    def self.encode_Widget(data)
+      encode_fields(ENCODE_WIDGET, data, drop: DROP_WIDGET)
+    end
+
+    ENCODE_WIDGET_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_WIDGET_INFO = ["agent", "dnsLabel", "dns_label", "host"].freeze
+
+    def self.encode_WidgetInfo(data)
+      encode_fields(ENCODE_WIDGET_INFO, data, drop: DROP_WIDGET_INFO)
+    end
+
     ENCODE_WIDGET_SESSION_SPEC = {
       "widget_id" => ["widgetId", nil],
       "widgetId" => ["widgetId", nil],
@@ -14716,6 +15955,28 @@ module Cadenya
 
     def self.encode_WidgetSpec(data)
       encode_fields(ENCODE_WIDGET_SPEC, data)
+    end
+
+    ENCODE_WORKSPACE_SECRET = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_WorkspaceSecretSpec(_v) }],
+    }.freeze
+
+    DROP_WORKSPACE_SECRET = ["info"].freeze
+
+    def self.encode_WorkspaceSecret(data)
+      encode_fields(ENCODE_WORKSPACE_SECRET, data, drop: DROP_WORKSPACE_SECRET)
+    end
+
+    ENCODE_WORKSPACE_SECRET_INFO = {
+      "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+      "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
+    }.freeze
+
+    DROP_WORKSPACE_SECRET_INFO = ["lastUsedAt", "last_used_at"].freeze
+
+    def self.encode_WorkspaceSecretInfo(data)
+      encode_fields(ENCODE_WORKSPACE_SECRET_INFO, data, drop: DROP_WORKSPACE_SECRET_INFO)
     end
 
     ENCODE_WORKSPACE_SECRET_SPEC = {
@@ -14960,6 +16221,24 @@ module Cadenya
 
     def self.encode_ToolResultAction_TransformVariant(data)
       encode_fields(ENCODE_TOOL_RESULT_ACTION_TRANSFORM_VARIANT, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_SOURCE_RULE = {
+      "type" => ["type", nil],
+      "rule" => ["rule", ->(_v) { encode_Source_Rule(_v) }],
+    }.freeze
+
+    def self.encode_ToolEffective_Source_Rule(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_SOURCE_RULE, data)
+    end
+
+    ENCODE_TOOL_EFFECTIVE_SOURCE_TOOL = {
+      "type" => ["type", nil],
+      "tool" => ["tool", nil],
+    }.freeze
+
+    def self.encode_ToolEffective_Source_Tool(data)
+      encode_fields(ENCODE_TOOL_EFFECTIVE_SOURCE_TOOL, data)
     end
 
     ENCODE_TOOL_SPEC_CONFIG_HTTP = {
@@ -15303,6 +16582,152 @@ module Cadenya
 
     def self.encode_ModelSpec_Capability_Streaming(data)
       encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_STREAMING, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT = {
+      "type" => ["type", nil],
+      "agent" => ["agent", ->(_v) { encode_Agent(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_Agent(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT_VARIATION = {
+      "type" => ["type", nil],
+      "agent_variation" => ["agentVariation", ->(_v) { encode_AgentVariation(_v) }],
+      "agentVariation" => ["agentVariation", ->(_v) { encode_AgentVariation(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AgentVariation(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT_VARIATION, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT_SKILL = {
+      "type" => ["type", nil],
+      "agent_skill" => ["agentSkill", ->(_v) { encode_AgentSkillDetail(_v) }],
+      "agentSkill" => ["agentSkill", ->(_v) { encode_AgentSkillDetail(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AgentSkill(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT_SKILL, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_MEMORY_LAYER = {
+      "type" => ["type", nil],
+      "memory_layer" => ["memoryLayer", ->(_v) { encode_MemoryLayer(_v) }],
+      "memoryLayer" => ["memoryLayer", ->(_v) { encode_MemoryLayer(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_MemoryLayer(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_MEMORY_LAYER, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_MEMORY_ENTRY = {
+      "type" => ["type", nil],
+      "memory_entry" => ["memoryEntry", ->(_v) { encode_MemoryEntryDetail(_v) }],
+      "memoryEntry" => ["memoryEntry", ->(_v) { encode_MemoryEntryDetail(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_MemoryEntry(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_MEMORY_ENTRY, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_TOOL_SET = {
+      "type" => ["type", nil],
+      "tool_set" => ["toolSet", ->(_v) { encode_ToolSet(_v) }],
+      "toolSet" => ["toolSet", ->(_v) { encode_ToolSet(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_ToolSet(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_TOOL_SET, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_TOOL = {
+      "type" => ["type", nil],
+      "tool" => ["tool", ->(_v) { encode_Tool(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_Tool(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_TOOL, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_TOOL_SET_SKILL = {
+      "type" => ["type", nil],
+      "tool_set_skill" => ["toolSetSkill", ->(_v) { encode_ToolSetSkill(_v) }],
+      "toolSetSkill" => ["toolSetSkill", ->(_v) { encode_ToolSetSkill(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_ToolSetSkill(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_TOOL_SET_SKILL, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_TOOL_SET_SECRET = {
+      "type" => ["type", nil],
+      "tool_set_secret" => ["toolSetSecret", ->(_v) { encode_ToolSetSecret(_v) }],
+      "toolSetSecret" => ["toolSetSecret", ->(_v) { encode_ToolSetSecret(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_ToolSetSecret(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_TOOL_SET_SECRET, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_WORKSPACE_SECRET = {
+      "type" => ["type", nil],
+      "workspace_secret" => ["workspaceSecret", ->(_v) { encode_WorkspaceSecret(_v) }],
+      "workspaceSecret" => ["workspaceSecret", ->(_v) { encode_WorkspaceSecret(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_WorkspaceSecret(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_WORKSPACE_SECRET, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AI_PROVIDER_KEY = {
+      "type" => ["type", nil],
+      "ai_provider_key" => ["aiProviderKey", ->(_v) { encode_AIProviderKey(_v) }],
+      "aiProviderKey" => ["aiProviderKey", ->(_v) { encode_AIProviderKey(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AiProviderKey(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AI_PROVIDER_KEY, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_WIDGET = {
+      "type" => ["type", nil],
+      "widget" => ["widget", ->(_v) { encode_Widget(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_Widget(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_WIDGET, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT_POOL = {
+      "type" => ["type", nil],
+      "agent_pool" => ["agentPool", ->(_v) { encode_AgentPool(_v) }],
+      "agentPool" => ["agentPool", ->(_v) { encode_AgentPool(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AgentPool(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT_POOL, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT_SCHEDULE = {
+      "type" => ["type", nil],
+      "agent_schedule" => ["agentSchedule", ->(_v) { encode_AgentSchedule(_v) }],
+      "agentSchedule" => ["agentSchedule", ->(_v) { encode_AgentSchedule(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AgentSchedule(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT_SCHEDULE, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_MODEL = {
+      "type" => ["type", nil],
+      "model" => ["model", ->(_v) { encode_Model(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_Model(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_MODEL, data)
     end
 
   end
