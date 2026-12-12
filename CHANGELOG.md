@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/cadenya/cadenya-ruby/compare/v1.12.0...v1.13.0) (2026-12-12)
+
+
+### Features
+
+* revisions: history, restore and proposed changes ([#98](https://github.com/cadenya/cadenya-ruby/issues/98)) ([d23a5f3](https://github.com/cadenya/cadenya-ruby/commit/d23a5f39afc74d9ce7562565234f6f8368797ceb))
+
 ## [1.12.0](https://github.com/cadenya/cadenya-ruby/compare/v1.11.0...v1.12.0) (2026-12-11)
 
 
