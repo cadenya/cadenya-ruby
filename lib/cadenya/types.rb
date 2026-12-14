@@ -339,17 +339,21 @@ module Cadenya
     end
 
     class AccountInfo
-      attr_reader :webhook_events_hmac_secret, :challenge_token
+      attr_reader :webhook_events_hmac_secret, :challenge_token, :signing_issuer, :jwks_url
 
-      def initialize(webhook_events_hmac_secret: nil, challenge_token: nil)
+      def initialize(webhook_events_hmac_secret: nil, challenge_token: nil, signing_issuer: nil, jwks_url: nil)
         @webhook_events_hmac_secret = webhook_events_hmac_secret
         @challenge_token = challenge_token
+        @signing_issuer = signing_issuer
+        @jwks_url = jwks_url
       end
 
       def self.from_json(data)
         new(
           webhook_events_hmac_secret: data["webhookEventsHmacSecret"],
           challenge_token: data["challengeToken"],
+          signing_issuer: data["signingIssuer"],
+          jwks_url: data["jwksUrl"],
         )
       end
 
@@ -357,6 +361,8 @@ module Cadenya
         {
           webhook_events_hmac_secret: Util.plain(@webhook_events_hmac_secret),
           challenge_token: Util.plain(@challenge_token),
+          signing_issuer: Util.plain(@signing_issuer),
+          jwks_url: Util.plain(@jwks_url),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1788,6 +1794,16 @@ module Cadenya
       end
     end
 
+    class ClearRemoteSecretCacheResponse
+      def self.from_json(_data)
+        new
+      end
+
+      def to_h
+        {}
+      end
+    end
+
     class ClientToolDefinition
       attr_reader :name, :description, :parameters, :requires_approval
 
@@ -2631,12 +2647,13 @@ module Cadenya
     CreateObjectiveRequestSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateObjectiveRequest_Secret
-      attr_reader :name, :value, :sub_agent_inheritance
+      attr_reader :name, :value, :sub_agent_inheritance, :remote
 
-      def initialize(name: nil, value: nil, sub_agent_inheritance: nil)
+      def initialize(name: nil, value: nil, sub_agent_inheritance: nil, remote: nil)
         @name = name
         @value = value
         @sub_agent_inheritance = sub_agent_inheritance
+        @remote = remote
       end
 
       def self.from_json(data)
@@ -2644,6 +2661,7 @@ module Cadenya
           name: data["name"],
           value: data["value"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
@@ -2652,6 +2670,7 @@ module Cadenya
           name: Util.plain(@name),
           value: Util.plain(@value),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2969,12 +2988,13 @@ module Cadenya
     CreateWidgetSessionRequestSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateWidgetSessionRequest_Secret
-      attr_reader :name, :value, :sub_agent_inheritance
+      attr_reader :name, :value, :sub_agent_inheritance, :remote
 
-      def initialize(name: nil, value: nil, sub_agent_inheritance: nil)
+      def initialize(name: nil, value: nil, sub_agent_inheritance: nil, remote: nil)
         @name = name
         @value = value
         @sub_agent_inheritance = sub_agent_inheritance
+        @remote = remote
       end
 
       def self.from_json(data)
@@ -2982,6 +3002,7 @@ module Cadenya
           name: data["name"],
           value: data["value"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
@@ -2990,6 +3011,7 @@ module Cadenya
           name: Util.plain(@name),
           value: Util.plain(@value),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6043,17 +6065,19 @@ module Cadenya
     ObjectiveSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class Objective_Secret
-      attr_reader :name, :sub_agent_inheritance
+      attr_reader :name, :sub_agent_inheritance, :remote
 
-      def initialize(name: nil, sub_agent_inheritance: nil)
+      def initialize(name: nil, sub_agent_inheritance: nil, remote: nil)
         @name = name
         @sub_agent_inheritance = sub_agent_inheritance
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
@@ -6061,6 +6085,7 @@ module Cadenya
         {
           name: Util.plain(@name),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6453,6 +6478,26 @@ module Cadenya
       end
     end
 
+    class RemoteSecretSource
+      attr_reader :url
+
+      def initialize(url: nil)
+        @url = url
+      end
+
+      def self.from_json(data)
+        new(
+          url: data["url"],
+        )
+      end
+
+      def to_h
+        {
+          url: Util.plain(@url),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class RemoveAPIKeyWorkspaceRequest
       attr_reader :id, :workspace_id
 
@@ -6550,17 +6595,19 @@ module Cadenya
     ResolvedSecretSource = ["RESOLVED_SECRET_SOURCE_UNSPECIFIED", "RESOLVED_SECRET_SOURCE_WORKSPACE", "RESOLVED_SECRET_SOURCE_TOOLSET", "RESOLVED_SECRET_SOURCE_OBJECTIVE"].freeze
 
     class ResolvedSecret
-      attr_reader :key, :source
+      attr_reader :key, :source, :remote
 
-      def initialize(key: nil, source: nil)
+      def initialize(key: nil, source: nil, remote: nil)
         @key = key
         @source = source
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           key: data["key"],
           source: data["source"],
+          remote: data["remote"],
         )
       end
 
@@ -6568,6 +6615,7 @@ module Cadenya
         {
           key: Util.plain(@key),
           source: Util.plain(@source),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -9045,21 +9093,24 @@ module Cadenya
     end
 
     class ToolSetSecretSpec
-      attr_reader :value
+      attr_reader :value, :remote
 
-      def initialize(value: nil)
+      def initialize(value: nil, remote: nil)
         @value = value
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           value: data["value"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
       def to_h
         {
           value: Util.plain(@value),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -9209,17 +9260,19 @@ module Cadenya
     end
 
     class ToolSetSpec_Secret
-      attr_reader :name, :value
+      attr_reader :name, :value, :remote
 
-      def initialize(name: nil, value: nil)
+      def initialize(name: nil, value: nil, remote: nil)
         @name = name
         @value = value
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
           value: data["value"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
@@ -9227,6 +9280,7 @@ module Cadenya
         {
           name: Util.plain(@name),
           value: Util.plain(@value),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -10773,17 +10827,19 @@ module Cadenya
     WidgetSessionSecretSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class WidgetSession_Secret
-      attr_reader :name, :sub_agent_inheritance
+      attr_reader :name, :sub_agent_inheritance, :remote
 
-      def initialize(name: nil, sub_agent_inheritance: nil)
+      def initialize(name: nil, sub_agent_inheritance: nil, remote: nil)
         @name = name
         @sub_agent_inheritance = sub_agent_inheritance
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           name: data["name"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
@@ -10791,6 +10847,7 @@ module Cadenya
         {
           name: Util.plain(@name),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -10966,21 +11023,24 @@ module Cadenya
     end
 
     class WorkspaceSecretSpec
-      attr_reader :value
+      attr_reader :value, :remote
 
-      def initialize(value: nil)
+      def initialize(value: nil, remote: nil)
         @value = value
+        @remote = remote
       end
 
       def self.from_json(data)
         new(
           value: data["value"],
+          remote: data["remote"].nil? ? nil : Types::RemoteSecretSource.from_json(data["remote"]),
         )
       end
 
       def to_h
         {
           value: Util.plain(@value),
+          remote: Util.plain(@remote),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -11062,6 +11122,113 @@ module Cadenya
           type: Util.plain(@type),
           timestamp: Util.plain(@timestamp),
           data: Util.plain(@data),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    def self.decode_RemoteSecretRequest(data)
+      return nil if data.nil? || data["type"].to_s.empty?
+      case data["type"]
+      when "objective"
+        Types::RemoteSecretRequest_Objective.from_json(data)
+      when "toolSet"
+        Types::RemoteSecretRequest_ToolSet.from_json(data)
+      else
+        raise ArgumentError, "RemoteSecretRequest: unknown type #{data["type"].inspect}"
+      end
+    end
+
+    class RemoteSecretRequest_Secret
+      attr_reader :key
+
+      def initialize(key: nil)
+        @key = key
+      end
+
+      def self.from_json(data)
+        new(
+          key: data["key"],
+        )
+      end
+
+      def to_h
+        {
+          key: Util.plain(@key),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_ObjectiveContext
+      attr_reader :metadata, :tenant, :subject, :tool_set, :tool
+
+      def initialize(metadata: nil, tenant: nil, subject: nil, tool_set: nil, tool: nil)
+        @metadata = metadata
+        @tenant = tenant
+        @subject = subject
+        @tool_set = tool_set
+        @tool = tool
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::OperationMetadata.from_json(data["metadata"]),
+          tenant: data["tenant"].nil? ? nil : Types::ResourceMetadata.from_json(data["tenant"]),
+          subject: data["subject"].nil? ? nil : Types::ResourceMetadata.from_json(data["subject"]),
+          tool_set: data["toolSet"].nil? ? nil : Types::ResourceMetadata.from_json(data["toolSet"]),
+          tool: data["tool"].nil? ? nil : Types::ResourceMetadata.from_json(data["tool"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          tenant: Util.plain(@tenant),
+          subject: Util.plain(@subject),
+          tool_set: Util.plain(@tool_set),
+          tool: Util.plain(@tool),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_ToolSetContext
+      attr_reader :metadata
+
+      def initialize(metadata: nil)
+        @metadata = metadata
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretResponse
+      attr_reader :value, :cache_ttl
+
+      def initialize(value: nil, cache_ttl: nil)
+        @value = value
+        @cache_ttl = cache_ttl
+      end
+
+      def self.from_json(data)
+        new(
+          value: data["value"],
+          cache_ttl: data["cacheTtl"],
+        )
+      end
+
+      def to_h
+        {
+          value: Util.plain(@value),
+          cache_ttl: Util.plain(@cache_ttl),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -11223,6 +11390,64 @@ module Cadenya
         {
           type: Util.plain(@type),
           audio: Util.plain(@audio),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_Objective
+      attr_reader :type, :objective, :secret, :validating
+
+      def initialize(type: nil, objective: nil, secret: nil, validating: nil)
+        @type = type
+        @objective = objective
+        @secret = secret
+        @validating = validating
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          objective: data["objective"].nil? ? nil : Types::RemoteSecretRequest_ObjectiveContext.from_json(data["objective"]),
+          secret: data["secret"].nil? ? nil : Types::RemoteSecretRequest_Secret.from_json(data["secret"]),
+          validating: data["validating"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          objective: Util.plain(@objective),
+          secret: Util.plain(@secret),
+          validating: Util.plain(@validating),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_ToolSet
+      attr_reader :type, :tool_set, :secret, :validating
+
+      def initialize(type: nil, tool_set: nil, secret: nil, validating: nil)
+        @type = type
+        @tool_set = tool_set
+        @secret = secret
+        @validating = validating
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          tool_set: data["toolSet"].nil? ? nil : Types::RemoteSecretRequest_ToolSetContext.from_json(data["toolSet"]),
+          secret: data["secret"].nil? ? nil : Types::RemoteSecretRequest_Secret.from_json(data["secret"]),
+          validating: data["validating"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          tool_set: Util.plain(@tool_set),
+          secret: Util.plain(@secret),
+          validating: Util.plain(@validating),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -14737,6 +14962,7 @@ module Cadenya
       "value" => ["value", nil],
       "sub_agent_inheritance" => ["subAgentInheritance", nil],
       "subAgentInheritance" => ["subAgentInheritance", nil],
+      "remote" => ["remote", ->(_v) { encode_RemoteSecretSource(_v) }],
     }.freeze
 
     def self.encode_CreateObjectiveRequest_Secret(data)
@@ -14769,6 +14995,7 @@ module Cadenya
       "value" => ["value", nil],
       "sub_agent_inheritance" => ["subAgentInheritance", nil],
       "subAgentInheritance" => ["subAgentInheritance", nil],
+      "remote" => ["remote", ->(_v) { encode_RemoteSecretSource(_v) }],
     }.freeze
 
     def self.encode_CreateWidgetSessionRequest_Secret(data)
@@ -15096,6 +15323,14 @@ module Cadenya
 
     def self.encode_ProfileSpec(data)
       encode_fields(ENCODE_PROFILE_SPEC, data)
+    end
+
+    ENCODE_REMOTE_SECRET_SOURCE = {
+      "url" => ["url", nil],
+    }.freeze
+
+    def self.encode_RemoteSecretSource(data)
+      encode_fields(ENCODE_REMOTE_SECRET_SOURCE, data)
     end
 
     def self.encode_RemoveAgentVariationAssignmentRequest(data)
@@ -15722,6 +15957,7 @@ module Cadenya
 
     ENCODE_TOOL_SET_SECRET_SPEC = {
       "value" => ["value", nil],
+      "remote" => ["remote", ->(_v) { encode_RemoteSecretSource(_v) }],
     }.freeze
 
     def self.encode_ToolSetSecretSpec(data)
@@ -15772,6 +16008,7 @@ module Cadenya
     ENCODE_TOOL_SET_SPEC_SECRET = {
       "name" => ["name", nil],
       "value" => ["value", nil],
+      "remote" => ["remote", ->(_v) { encode_RemoteSecretSource(_v) }],
     }.freeze
 
     def self.encode_ToolSetSpec_Secret(data)
@@ -15981,6 +16218,7 @@ module Cadenya
 
     ENCODE_WORKSPACE_SECRET_SPEC = {
       "value" => ["value", nil],
+      "remote" => ["remote", ->(_v) { encode_RemoteSecretSource(_v) }],
     }.freeze
 
     def self.encode_WorkspaceSecretSpec(data)

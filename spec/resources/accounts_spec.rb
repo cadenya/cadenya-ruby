@@ -14,6 +14,15 @@ RSpec.describe "client.accounts" do
     end
   end
 
+  describe "#clear_remote_secret_cache" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("AccountService_ClearRemoteSecretCache") do
+        result = client.accounts.clear_remote_secret_cache
+        expect(result).to be_nil
+      end
+    end
+  end
+
   describe "#rotate_challenge_token" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("AccountService_RotateChallengeToken") do

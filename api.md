@@ -9,6 +9,11 @@ Retrieves the current account for the token accessing the API
 ```ruby
 client.accounts.retrieve() # => Cadenya::Types::Account
 ```
+Clears cached remote secret values for the account
+
+```ruby
+client.accounts.clear_remote_secret_cache() # => nil
+```
 Rotates the challenge token for the account
 
 ```ruby
