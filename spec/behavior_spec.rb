@@ -44,7 +44,7 @@ end
 RSpec.describe "authentication" do
   let(:client) { build_client }
   it "sends the bearer credential on every request" do
-    stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/account").to_return(status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" })
+    stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/account").to_return(status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"jwksUrl\":\"sample\",\"signingIssuer\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" })
     client.accounts.retrieve
     expect(stub).to have_been_requested
     expect(WebMock).to(have_requested(:get, %r{.*}).with { |req| req.headers["Authorization"] == "Bearer test-key" })
@@ -101,7 +101,7 @@ RSpec.describe "retries" do
     it "retries up to the client budget and then succeeds" do
       client = build_client(max_retries: 2)
       stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/account")
-        .to_return({ status: 503, body: "" }, { status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" } })
+        .to_return({ status: 503, body: "" }, { status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"jwksUrl\":\"sample\",\"signingIssuer\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" } })
       client.accounts.retrieve
       expect(stub).to have_been_requested.times(2)
     end
@@ -137,7 +137,7 @@ RSpec.describe "request options" do
 
   context "when per-request headers are supplied" do
     it "sends them, replacing defaults case-insensitively" do
-      stub_request(:get, "#{SPEC_BASE_URL}/v1/account").to_return(status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" })
+      stub_request(:get, "#{SPEC_BASE_URL}/v1/account").to_return(status: 200, body: "{\"info\":{\"challengeToken\":\"sample\",\"jwksUrl\":\"sample\",\"signingIssuer\":\"sample\",\"webhookEventsHmacSecret\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"billingEmail\":\"sample\",\"description\":\"sample\",\"domain\":\"sample\",\"workspaces\":[{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{},\"status\":\"STATUS_ENABLED\"}]}}", headers: { "Content-Type" => "application/json" })
       client.accounts.retrieve(request_options: { headers: { "X-Request-ID" => "rid-1", "user-agent" => "custom-ua" } })
       expect(WebMock).to(have_requested(:get, %r{.*}).with { |req| req.headers["X-Request-Id"] == "rid-1" && req.headers["User-Agent"] == "custom-ua" })
     end

@@ -32,6 +32,7 @@ end
 client = Cadenya::Client.new(api_key: "conformance-key", base_url: ENV.fetch("MOCK_URL"))
 
 run("AccountService_GetAccount") { client.accounts.retrieve() }
+run("AccountService_ClearRemoteSecretCache") { client.accounts.clear_remote_secret_cache() }
 run("AccountService_RotateChallengeToken") { client.accounts.rotate_challenge_token() }
 run("AccountService_RotateWebhookSigningKey") { client.accounts.rotate_webhook_signing_key() }
 run("APIKeyService_ListAPIKeys") { check_page(client.api_keys.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", labels: "sample", sort_order: "sample", include_info: true)) }

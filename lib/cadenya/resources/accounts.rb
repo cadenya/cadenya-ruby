@@ -16,6 +16,13 @@ module Cadenya
         Types::Account.from_json(_data)
       end
 
+      # Clears cached remote secret values for the account
+      def clear_remote_secret_cache(request_options: nil)
+        _path = "/v1/account:clearRemoteSecretCache"
+        @core.request(:post, _path, expects_body: false, request_options: request_options)
+        nil
+      end
+
       # Rotates the challenge token for the account
       def rotate_challenge_token(request_options: nil)
         _path = "/v1/account:rotateChallengeToken"
