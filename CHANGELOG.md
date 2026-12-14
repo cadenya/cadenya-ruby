@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/cadenya/cadenya-ruby/compare/v1.13.0...v1.14.0) (2026-12-14)
+
+
+### Features
+
+* remote secret sources and cache clearing ([c301296](https://github.com/cadenya/cadenya-ruby/commit/c301296d9d9653c6800c0e4b8dc80d57c590cd44))
+
 ## [1.13.0](https://github.com/cadenya/cadenya-ruby/compare/v1.12.0...v1.13.0) (2026-12-12)
 
 
