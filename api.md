@@ -542,7 +542,7 @@ client.objectives.list(workspace_id: nil, limit: nil, cursor: nil, agent_id: nil
 Create a new objective
 
 ```ruby
-client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil) # => Cadenya::Types::Objective
+client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil) # => Cadenya::Types::Objective
 ```
 Get an objective by ID
 
@@ -667,7 +667,7 @@ client.objectives.interrupt(objective_id, workspace_id: nil) # => Cadenya::Types
 Create an objective and stream its events
 
 ```ruby
-client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
+client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
 ```
 
 ## client.revisions
@@ -709,6 +709,49 @@ Search for tools or tool sets
 
 ```ruby
 client.tool_search.search_or_sets(query:, workspace_id: nil) # => Cadenya::Types::SearchToolsOrToolSetsResponse
+```
+
+## client.telemetry_destinations
+
+List telemetry destinations
+
+```ruby
+client.telemetry_destinations.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, state: nil, labels: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::TelemetryDestination
+```
+Create a telemetry destination
+
+```ruby
+client.telemetry_destinations.create(metadata:, spec:, workspace_id: nil) # => Cadenya::Types::TelemetryDestination
+```
+Get a telemetry destination
+
+```ruby
+client.telemetry_destinations.retrieve(id, workspace_id: nil) # => Cadenya::Types::TelemetryDestination
+```
+Delete a telemetry destination
+
+```ruby
+client.telemetry_destinations.delete(id, workspace_id: nil) # => Cadenya::Types::TelemetryDestination
+```
+Update a telemetry destination
+
+```ruby
+client.telemetry_destinations.update(id, workspace_id: nil, metadata: nil, spec: nil, update_mask: nil) # => Cadenya::Types::TelemetryDestination
+```
+Disable a telemetry destination
+
+```ruby
+client.telemetry_destinations.disable(id, workspace_id: nil) # => Cadenya::Types::TelemetryDestination
+```
+Enable a telemetry destination
+
+```ruby
+client.telemetry_destinations.enable(id, workspace_id: nil) # => Cadenya::Types::TelemetryDestination
+```
+Test a telemetry destination
+
+```ruby
+client.telemetry_destinations.test(spec:, workspace_id: nil) # => Cadenya::Types::TestTelemetryDestinationResponse
 ```
 
 ## client.tenants

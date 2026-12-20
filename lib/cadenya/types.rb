@@ -1010,9 +1010,9 @@ module Cadenya
     AgentSpecVariationSelectionMode = ["VARIATION_SELECTION_MODE_UNSPECIFIED", "VARIATION_SELECTION_MODE_RANDOM", "VARIATION_SELECTION_MODE_WEIGHTED"].freeze
 
     class AgentSpec
-      attr_reader :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories
+      attr_reader :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories, :telemetry
 
-      def initialize(description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil)
+      def initialize(description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil, telemetry: nil)
         @description = description
         @webhook_events_url = webhook_events_url
         @variation_selection_mode = variation_selection_mode
@@ -1021,6 +1021,7 @@ module Cadenya
         @enable_episodic_memory = enable_episodic_memory
         @episodic_memory_ttl = episodic_memory_ttl
         @always_include_subject_memories = always_include_subject_memories
+        @telemetry = telemetry
       end
 
       def self.from_json(data)
@@ -1033,6 +1034,7 @@ module Cadenya
           enable_episodic_memory: data["enableEpisodicMemory"],
           episodic_memory_ttl: data["episodicMemoryTtl"],
           always_include_subject_memories: data["alwaysIncludeSubjectMemories"],
+          telemetry: data["telemetry"].nil? ? nil : Types::AgentTelemetryConfig.from_json(data["telemetry"]),
         )
       end
 
@@ -1046,6 +1048,29 @@ module Cadenya
           enable_episodic_memory: Util.plain(@enable_episodic_memory),
           episodic_memory_ttl: Util.plain(@episodic_memory_ttl),
           always_include_subject_memories: Util.plain(@always_include_subject_memories),
+          telemetry: Util.plain(@telemetry),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    AgentTelemetryConfigContentCapture = ["CONTENT_CAPTURE_UNSPECIFIED", "CONTENT_CAPTURE_NONE", "CONTENT_CAPTURE_METADATA", "CONTENT_CAPTURE_FULL"].freeze
+
+    class AgentTelemetryConfig
+      attr_reader :content_capture
+
+      def initialize(content_capture: nil)
+        @content_capture = content_capture
+      end
+
+      def self.from_json(data)
+        new(
+          content_capture: data["contentCapture"],
+        )
+      end
+
+      def to_h
+        {
+          content_capture: Util.plain(@content_capture),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2356,9 +2381,9 @@ module Cadenya
     CreateAndStreamObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateAndStreamObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :include_deltas
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context, :include_deltas
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, include_deltas: nil)
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, include_deltas: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2375,6 +2400,7 @@ module Cadenya
         @client_tools = client_tools
         @system_prompt = system_prompt
         @sub_agent_inheritance = sub_agent_inheritance
+        @tracing_context = tracing_context
         @include_deltas = include_deltas
       end
 
@@ -2396,6 +2422,7 @@ module Cadenya
           client_tools: data["clientTools"].nil? ? nil : Types::ClientTools.from_json(data["clientTools"]),
           system_prompt: data["systemPrompt"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          tracing_context: data["tracingContext"].nil? ? nil : Types::TracingContext.from_json(data["tracingContext"]),
           include_deltas: data["includeDeltas"],
         )
       end
@@ -2418,6 +2445,7 @@ module Cadenya
           client_tools: Util.plain(@client_tools),
           system_prompt: Util.plain(@system_prompt),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          tracing_context: Util.plain(@tracing_context),
           include_deltas: Util.plain(@include_deltas),
         }.reject { |_k, v| v.nil? }
       end
@@ -2580,9 +2608,9 @@ module Cadenya
     CreateObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil)
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2599,6 +2627,7 @@ module Cadenya
         @client_tools = client_tools
         @system_prompt = system_prompt
         @sub_agent_inheritance = sub_agent_inheritance
+        @tracing_context = tracing_context
       end
 
       def self.from_json(data)
@@ -2619,6 +2648,7 @@ module Cadenya
           client_tools: data["clientTools"].nil? ? nil : Types::ClientTools.from_json(data["clientTools"]),
           system_prompt: data["systemPrompt"],
           sub_agent_inheritance: data["subAgentInheritance"],
+          tracing_context: data["tracingContext"].nil? ? nil : Types::TracingContext.from_json(data["tracingContext"]),
         )
       end
 
@@ -2640,6 +2670,7 @@ module Cadenya
           client_tools: Util.plain(@client_tools),
           system_prompt: Util.plain(@system_prompt),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
+          tracing_context: Util.plain(@tracing_context),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2752,6 +2783,32 @@ module Cadenya
           parent_id: Util.plain(@parent_id),
           description: Util.plain(@description),
           snapshot: Util.plain(@snapshot),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class CreateTelemetryDestinationRequest
+      attr_reader :workspace_id, :metadata, :spec
+
+      def initialize(workspace_id: nil, metadata: nil, spec: nil)
+        @workspace_id = workspace_id
+        @metadata = metadata
+        @spec = spec
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          metadata: data["metadata"].nil? ? nil : Types::CreateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::TelemetryDestinationSpec.from_json(data["spec"]),
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3269,6 +3326,29 @@ module Cadenya
       end
     end
 
+    class DisableTelemetryDestinationRequest
+      attr_reader :workspace_id, :id
+
+      def initialize(workspace_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class EnableAPIKeyRequest
       attr_reader :id
 
@@ -3308,6 +3388,55 @@ module Cadenya
         {
           workspace_id: Util.plain(@workspace_id),
           id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class EnableTelemetryDestinationRequest
+      attr_reader :workspace_id, :id
+
+      def initialize(workspace_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class FeedbackSubmitted
+      attr_reader :feedback_id, :score, :comment
+
+      def initialize(feedback_id: nil, score: nil, comment: nil)
+        @feedback_id = feedback_id
+        @score = score
+        @comment = comment
+      end
+
+      def self.from_json(data)
+        new(
+          feedback_id: data["feedbackId"],
+          score: data["score"],
+          comment: data["comment"],
+        )
+      end
+
+      def to_h
+        {
+          feedback_id: Util.plain(@feedback_id),
+          score: Util.plain(@score),
+          comment: Util.plain(@comment),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3935,6 +4064,29 @@ module Cadenya
       def self.from_json(data)
         new(
           items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::Revision.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ListTelemetryDestinationsResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::TelemetryDestination.from_json(item) },
           pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
         )
       end
@@ -4832,9 +4984,9 @@ module Cadenya
     ObjectiveSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class Objective
-      attr_reader :metadata, :config_snapshot, :state, :state_message, :info, :system_prompt, :first_user_message, :parent_objective_id, :secrets, :system_prompt_data, :memory_cascade, :output, :first_user_message_data, :episodic_memory, :pinned_parameters, :system_prompt_overridden, :sub_agent_inheritance, :spawning_skill_id
+      attr_reader :metadata, :config_snapshot, :state, :state_message, :info, :system_prompt, :first_user_message, :parent_objective_id, :secrets, :system_prompt_data, :memory_cascade, :output, :first_user_message_data, :episodic_memory, :pinned_parameters, :system_prompt_overridden, :sub_agent_inheritance, :spawning_skill_id, :parent_tool_call_id, :tracing_context
 
-      def initialize(metadata: nil, config_snapshot: nil, state: nil, state_message: nil, info: nil, system_prompt: nil, first_user_message: nil, parent_objective_id: nil, secrets: nil, system_prompt_data: nil, memory_cascade: nil, output: nil, first_user_message_data: nil, episodic_memory: nil, pinned_parameters: nil, system_prompt_overridden: nil, sub_agent_inheritance: nil, spawning_skill_id: nil)
+      def initialize(metadata: nil, config_snapshot: nil, state: nil, state_message: nil, info: nil, system_prompt: nil, first_user_message: nil, parent_objective_id: nil, secrets: nil, system_prompt_data: nil, memory_cascade: nil, output: nil, first_user_message_data: nil, episodic_memory: nil, pinned_parameters: nil, system_prompt_overridden: nil, sub_agent_inheritance: nil, spawning_skill_id: nil, parent_tool_call_id: nil, tracing_context: nil)
         @metadata = metadata
         @config_snapshot = config_snapshot
         @state = state
@@ -4853,6 +5005,8 @@ module Cadenya
         @system_prompt_overridden = system_prompt_overridden
         @sub_agent_inheritance = sub_agent_inheritance
         @spawning_skill_id = spawning_skill_id
+        @parent_tool_call_id = parent_tool_call_id
+        @tracing_context = tracing_context
       end
 
       def self.from_json(data)
@@ -4875,6 +5029,8 @@ module Cadenya
           system_prompt_overridden: data["systemPromptOverridden"],
           sub_agent_inheritance: data["subAgentInheritance"],
           spawning_skill_id: data["spawningSkillId"],
+          parent_tool_call_id: data["parentToolCallId"],
+          tracing_context: data["tracingContext"].nil? ? nil : Types::TracingContext.from_json(data["tracingContext"]),
         )
       end
 
@@ -4898,6 +5054,8 @@ module Cadenya
           system_prompt_overridden: Util.plain(@system_prompt_overridden),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
           spawning_skill_id: Util.plain(@spawning_skill_id),
+          parent_tool_call_id: Util.plain(@parent_tool_call_id),
+          tracing_context: Util.plain(@tracing_context),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -5329,6 +5487,8 @@ module Cadenya
         Types::ObjectiveEventData_ToolTaskFinished.from_json(data)
       when "skillInvoked"
         Types::ObjectiveEventData_SkillInvoked.from_json(data)
+      when "feedbackSubmitted"
+        Types::ObjectiveEventData_FeedbackSubmitted.from_json(data)
       else
         raise ArgumentError, "ObjectiveEventData: unknown type #{data["type"].inspect}"
       end
@@ -6998,6 +7158,8 @@ module Cadenya
         Types::RevisionSnapshot_AgentSchedule.from_json(data)
       when "model"
         Types::RevisionSnapshot_Model.from_json(data)
+      when "telemetryDestination"
+        Types::RevisionSnapshot_TelemetryDestination.from_json(data)
       else
         raise ArgumentError, "RevisionSnapshot: unknown type #{data["type"].inspect}"
       end
@@ -7457,13 +7619,14 @@ module Cadenya
     end
 
     class SubAgentSpawned
-      attr_reader :agent, :objective, :task, :objective_skill
+      attr_reader :agent, :objective, :task, :objective_skill, :tool_call_id
 
-      def initialize(agent: nil, objective: nil, task: nil, objective_skill: nil)
+      def initialize(agent: nil, objective: nil, task: nil, objective_skill: nil, tool_call_id: nil)
         @agent = agent
         @objective = objective
         @task = task
         @objective_skill = objective_skill
+        @tool_call_id = tool_call_id
       end
 
       def self.from_json(data)
@@ -7472,6 +7635,7 @@ module Cadenya
           objective: data["objective"].nil? ? nil : Types::OperationMetadata.from_json(data["objective"]),
           task: data["task"],
           objective_skill: data["objectiveSkill"].nil? ? nil : Types::BareMetadata.from_json(data["objectiveSkill"]),
+          tool_call_id: data["toolCallId"],
         )
       end
 
@@ -7481,6 +7645,7 @@ module Cadenya
           objective: Util.plain(@objective),
           task: Util.plain(@task),
           objective_skill: Util.plain(@objective_skill),
+          tool_call_id: Util.plain(@tool_call_id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -7791,6 +7956,112 @@ module Cadenya
       end
     end
 
+    TelemetryDestinationState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED", "STATE_ARCHIVED"].freeze
+
+    class TelemetryDestination
+      attr_reader :metadata, :spec, :info, :state
+
+      def initialize(metadata: nil, spec: nil, info: nil, state: nil)
+        @metadata = metadata
+        @spec = spec
+        @info = info
+        @state = state
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::TelemetryDestinationSpec.from_json(data["spec"]),
+          info: data["info"].nil? ? nil : Types::TelemetryDestinationInfo.from_json(data["info"]),
+          state: data["state"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          info: Util.plain(@info),
+          state: Util.plain(@state),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class TelemetryDestinationInfo
+      attr_reader :created_by, :last_success_at, :last_failure_at, :last_error, :consecutive_failures, :rejected_spans
+
+      def initialize(created_by: nil, last_success_at: nil, last_failure_at: nil, last_error: nil, consecutive_failures: nil, rejected_spans: nil)
+        @created_by = created_by
+        @last_success_at = last_success_at
+        @last_failure_at = last_failure_at
+        @last_error = last_error
+        @consecutive_failures = consecutive_failures
+        @rejected_spans = rejected_spans
+      end
+
+      def self.from_json(data)
+        new(
+          created_by: data["createdBy"].nil? ? nil : Types::Profile.from_json(data["createdBy"]),
+          last_success_at: data["lastSuccessAt"].nil? ? nil : Time.iso8601(data["lastSuccessAt"]),
+          last_failure_at: data["lastFailureAt"].nil? ? nil : Time.iso8601(data["lastFailureAt"]),
+          last_error: data["lastError"],
+          consecutive_failures: data["consecutiveFailures"],
+          rejected_spans: data["rejectedSpans"],
+        )
+      end
+
+      def to_h
+        {
+          created_by: Util.plain(@created_by),
+          last_success_at: Util.plain(@last_success_at),
+          last_failure_at: Util.plain(@last_failure_at),
+          last_error: Util.plain(@last_error),
+          consecutive_failures: Util.plain(@consecutive_failures),
+          rejected_spans: Util.plain(@rejected_spans),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    TelemetryDestinationSpecConvention = ["ATTRIBUTE_CONVENTION_UNSPECIFIED", "ATTRIBUTE_CONVENTION_GEN_AI", "ATTRIBUTE_CONVENTION_OPENINFERENCE"].freeze
+
+    class TelemetryDestinationSpec
+      attr_reader :traces_endpoint, :headers, :resource_attributes, :convention, :sample_ratio, :disable_compression, :span_attributes
+
+      def initialize(traces_endpoint: nil, headers: nil, resource_attributes: nil, convention: nil, sample_ratio: nil, disable_compression: nil, span_attributes: nil)
+        @traces_endpoint = traces_endpoint
+        @headers = headers
+        @resource_attributes = resource_attributes
+        @convention = convention
+        @sample_ratio = sample_ratio
+        @disable_compression = disable_compression
+        @span_attributes = span_attributes
+      end
+
+      def self.from_json(data)
+        new(
+          traces_endpoint: data["tracesEndpoint"],
+          headers: data["headers"],
+          resource_attributes: data["resourceAttributes"],
+          convention: data["convention"],
+          sample_ratio: data["sampleRatio"],
+          disable_compression: data["disableCompression"],
+          span_attributes: data["spanAttributes"],
+        )
+      end
+
+      def to_h
+        {
+          traces_endpoint: Util.plain(@traces_endpoint),
+          headers: Util.plain(@headers),
+          resource_attributes: Util.plain(@resource_attributes),
+          convention: Util.plain(@convention),
+          sample_ratio: Util.plain(@sample_ratio),
+          disable_compression: Util.plain(@disable_compression),
+          span_attributes: Util.plain(@span_attributes),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     TemporaryWorkspaceState = ["STATE_UNSPECIFIED", "STATE_UNCLAIMED", "STATE_PENDING", "STATE_CLAIMED", "STATE_EXPIRED"].freeze
 
     class TemporaryWorkspace
@@ -7924,6 +8195,61 @@ module Cadenya
           id: Util.plain(@id),
           external_id: Util.plain(@external_id),
           name: Util.plain(@name),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class TestTelemetryDestinationRequest
+      attr_reader :workspace_id, :spec
+
+      def initialize(workspace_id: nil, spec: nil)
+        @workspace_id = workspace_id
+        @spec = spec
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          spec: data["spec"].nil? ? nil : Types::TelemetryDestinationSpec.from_json(data["spec"]),
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          spec: Util.plain(@spec),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class TestTelemetryDestinationResponse
+      attr_reader :success, :status_code, :latency, :error, :rejected_spans
+
+      def initialize(success: nil, status_code: nil, latency: nil, error: nil, rejected_spans: nil)
+        @success = success
+        @status_code = status_code
+        @latency = latency
+        @error = error
+        @rejected_spans = rejected_spans
+      end
+
+      def self.from_json(data)
+        new(
+          success: data["success"],
+          status_code: data["statusCode"],
+          latency: data["latency"],
+          error: data["error"],
+          rejected_spans: data["rejectedSpans"],
+        )
+      end
+
+      def to_h
+        {
+          success: Util.plain(@success),
+          status_code: Util.plain(@status_code),
+          latency: Util.plain(@latency),
+          error: Util.plain(@error),
+          rejected_spans: Util.plain(@rejected_spans),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -9443,6 +9769,32 @@ module Cadenya
       end
     end
 
+    class TracingContext
+      attr_reader :traceparent, :tracestate, :baggage
+
+      def initialize(traceparent: nil, tracestate: nil, baggage: nil)
+        @traceparent = traceparent
+        @tracestate = tracestate
+        @baggage = baggage
+      end
+
+      def self.from_json(data)
+        new(
+          traceparent: data["traceparent"],
+          tracestate: data["tracestate"],
+          baggage: data["baggage"],
+        )
+      end
+
+      def to_h
+        {
+          traceparent: Util.plain(@traceparent),
+          tracestate: Util.plain(@tracestate),
+          baggage: Util.plain(@baggage),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class TrustedEndpoint
       attr_reader :metadata, :spec, :info
 
@@ -10048,6 +10400,38 @@ module Cadenya
       end
     end
 
+    class UpdateTelemetryDestinationRequest
+      attr_reader :workspace_id, :id, :metadata, :spec, :update_mask
+
+      def initialize(workspace_id: nil, id: nil, metadata: nil, spec: nil, update_mask: nil)
+        @workspace_id = workspace_id
+        @id = id
+        @metadata = metadata
+        @spec = spec
+        @update_mask = update_mask
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          id: data["id"],
+          metadata: data["metadata"].nil? ? nil : Types::UpdateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::TelemetryDestinationSpec.from_json(data["spec"]),
+          update_mask: data["updateMask"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          id: Util.plain(@id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          update_mask: Util.plain(@update_mask),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class UpdateToolRequest
       attr_reader :workspace_id, :tool_set_id, :id, :metadata, :spec, :update_mask
 
@@ -10530,7 +10914,7 @@ module Cadenya
 
     WebhookDeliveryDataStatus = ["WEBHOOK_DELIVERY_STATUS_UNSPECIFIED", "WEBHOOK_DELIVERY_STATUS_PENDING", "WEBHOOK_DELIVERY_STATUS_COMPLETED", "WEBHOOK_DELIVERY_STATUS_FAILED", "WEBHOOK_DELIVERY_STATUS_DISABLED"].freeze
 
-    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED"].freeze
+    WebhookDeliveryDataEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED", "OBJECTIVE_EVENT_TYPE_FEEDBACK_SUBMITTED"].freeze
 
     class WebhookDeliveryData
       attr_reader :agent_id, :objective_id, :objective_event_id, :webhook_url, :webhook_id, :status, :attempt_count, :last_attempt_at, :http_status_code, :error_message, :latency_ms, :event_type, :response_headers, :response_content_length
@@ -11133,6 +11517,8 @@ module Cadenya
         Types::RemoteSecretRequest_Objective.from_json(data)
       when "toolSet"
         Types::RemoteSecretRequest_ToolSet.from_json(data)
+      when "telemetryDestination"
+        Types::RemoteSecretRequest_TelemetryDestination.from_json(data)
       else
         raise ArgumentError, "RemoteSecretRequest: unknown type #{data["type"].inspect}"
       end
@@ -11191,6 +11577,26 @@ module Cadenya
     end
 
     class RemoteSecretRequest_ToolSetContext
+      attr_reader :metadata
+
+      def initialize(metadata: nil)
+        @metadata = metadata
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_TelemetryDestinationContext
       attr_reader :metadata
 
       def initialize(metadata: nil)
@@ -11446,6 +11852,35 @@ module Cadenya
         {
           type: Util.plain(@type),
           tool_set: Util.plain(@tool_set),
+          secret: Util.plain(@secret),
+          validating: Util.plain(@validating),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoteSecretRequest_TelemetryDestination
+      attr_reader :type, :telemetry_destination, :secret, :validating
+
+      def initialize(type: nil, telemetry_destination: nil, secret: nil, validating: nil)
+        @type = type
+        @telemetry_destination = telemetry_destination
+        @secret = secret
+        @validating = validating
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          telemetry_destination: data["telemetryDestination"].nil? ? nil : Types::RemoteSecretRequest_TelemetryDestinationContext.from_json(data["telemetryDestination"]),
+          secret: data["secret"].nil? ? nil : Types::RemoteSecretRequest_Secret.from_json(data["secret"]),
+          validating: data["validating"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          telemetry_destination: Util.plain(@telemetry_destination),
           secret: Util.plain(@secret),
           validating: Util.plain(@validating),
         }.reject { |_k, v| v.nil? }
@@ -12764,6 +13199,29 @@ module Cadenya
         {
           type: Util.plain(@type),
           skill_invoked: Util.plain(@skill_invoked),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveEventData_FeedbackSubmitted
+      attr_reader :type, :feedback_submitted
+
+      def initialize(type: nil, feedback_submitted: nil)
+        @type = type
+        @feedback_submitted = feedback_submitted
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          feedback_submitted: data["feedbackSubmitted"].nil? ? nil : Types::FeedbackSubmitted.from_json(data["feedbackSubmitted"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          feedback_submitted: Util.plain(@feedback_submitted),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -14232,6 +14690,29 @@ module Cadenya
       end
     end
 
+    class RevisionSnapshot_TelemetryDestination
+      attr_reader :type, :telemetry_destination
+
+      def initialize(type: nil, telemetry_destination: nil)
+        @type = type
+        @telemetry_destination = telemetry_destination
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          telemetry_destination: data["telemetryDestination"].nil? ? nil : Types::TelemetryDestination.from_json(data["telemetryDestination"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          telemetry_destination: Util.plain(@telemetry_destination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     WidgetSessionErrorReason = ["TOKEN_EXPIRED", "SESSION_REVOKED", "SESSION_EXPIRED", "SESSION_EXHAUSTED"].freeze
 
     class WidgetSessionErrorInfo
@@ -14275,7 +14756,7 @@ module Cadenya
 
     UpdateAgentVariationSkillRequestExecution2 = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
-    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED"].freeze
+    AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED", "OBJECTIVE_EVENT_TYPE_FEEDBACK_SUBMITTED"].freeze
 
     ModelServiceListModelsState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED"].freeze
 
@@ -14298,6 +14779,8 @@ module Cadenya
     RevisionServiceListRevisionsAction = ["REVISION_ACTION_UNSPECIFIED", "REVISION_ACTION_CREATE", "REVISION_ACTION_UPDATE", "REVISION_ACTION_DELETE", "REVISION_ACTION_STATE_CHANGE", "REVISION_ACTION_RESTORE", "REVISION_ACTION_APPROVE", "REVISION_ACTION_BASELINE"].freeze
 
     RevisionServiceListRevisionsState = ["STATE_UNSPECIFIED", "STATE_APPLIED", "STATE_PROPOSED", "STATE_APPROVED", "STATE_REJECTED"].freeze
+
+    TelemetryDestinationServiceListTelemetryDestinationsState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED", "STATE_ARCHIVED"].freeze
 
     ToolServiceListToolSetsState = ["STATE_UNSPECIFIED", "STATE_ACTIVE", "STATE_ARCHIVED"].freeze
 
@@ -14676,10 +15159,20 @@ module Cadenya
       "episodicMemoryTtl" => ["episodicMemoryTtl", nil],
       "always_include_subject_memories" => ["alwaysIncludeSubjectMemories", nil],
       "alwaysIncludeSubjectMemories" => ["alwaysIncludeSubjectMemories", nil],
+      "telemetry" => ["telemetry", ->(_v) { encode_AgentTelemetryConfig(_v) }],
     }.freeze
 
     def self.encode_AgentSpec(data)
       encode_fields(ENCODE_AGENT_SPEC, data)
+    end
+
+    ENCODE_AGENT_TELEMETRY_CONFIG = {
+      "content_capture" => ["contentCapture", nil],
+      "contentCapture" => ["contentCapture", nil],
+    }.freeze
+
+    def self.encode_AgentTelemetryConfig(data)
+      encode_fields(ENCODE_AGENT_TELEMETRY_CONFIG, data)
     end
 
     ENCODE_AGENT_VARIATION = {
@@ -15403,6 +15896,8 @@ module Cadenya
         (->(_v) { encode_RevisionSnapshot_AgentSchedule(_v) }).call(data)
       when "model"
         (->(_v) { encode_RevisionSnapshot_Model(_v) }).call(data)
+      when "telemetryDestination"
+        (->(_v) { encode_RevisionSnapshot_TelemetryDestination(_v) }).call(data)
       else
         data
       end
@@ -15547,6 +16042,45 @@ module Cadenya
 
     def self.encode_SwapModelOnVariationsRequest_ModelSwap(data)
       encode_fields(ENCODE_SWAP_MODEL_ON_VARIATIONS_REQUEST_MODEL_SWAP, data)
+    end
+
+    ENCODE_TELEMETRY_DESTINATION = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_TelemetryDestinationSpec(_v) }],
+    }.freeze
+
+    DROP_TELEMETRY_DESTINATION = ["info", "state"].freeze
+
+    def self.encode_TelemetryDestination(data)
+      encode_fields(ENCODE_TELEMETRY_DESTINATION, data, drop: DROP_TELEMETRY_DESTINATION)
+    end
+
+    ENCODE_TELEMETRY_DESTINATION_INFO = {
+    }.freeze
+
+    DROP_TELEMETRY_DESTINATION_INFO = ["consecutiveFailures", "consecutive_failures", "createdBy", "created_by", "lastError", "lastFailureAt", "lastSuccessAt", "last_error", "last_failure_at", "last_success_at", "rejectedSpans", "rejected_spans"].freeze
+
+    def self.encode_TelemetryDestinationInfo(data)
+      encode_fields(ENCODE_TELEMETRY_DESTINATION_INFO, data, drop: DROP_TELEMETRY_DESTINATION_INFO)
+    end
+
+    ENCODE_TELEMETRY_DESTINATION_SPEC = {
+      "traces_endpoint" => ["tracesEndpoint", nil],
+      "tracesEndpoint" => ["tracesEndpoint", nil],
+      "headers" => ["headers", nil],
+      "resource_attributes" => ["resourceAttributes", nil],
+      "resourceAttributes" => ["resourceAttributes", nil],
+      "convention" => ["convention", nil],
+      "sample_ratio" => ["sampleRatio", nil],
+      "sampleRatio" => ["sampleRatio", nil],
+      "disable_compression" => ["disableCompression", nil],
+      "disableCompression" => ["disableCompression", nil],
+      "span_attributes" => ["spanAttributes", nil],
+      "spanAttributes" => ["spanAttributes", nil],
+    }.freeze
+
+    def self.encode_TelemetryDestinationSpec(data)
+      encode_fields(ENCODE_TELEMETRY_DESTINATION_SPEC, data)
     end
 
     ENCODE_TENANT_ASSERTION = {
@@ -16056,6 +16590,16 @@ module Cadenya
 
     def self.encode_ToolWidgetArgumentExposure(data)
       encode_fields(ENCODE_TOOL_WIDGET_ARGUMENT_EXPOSURE, data)
+    end
+
+    ENCODE_TRACING_CONTEXT = {
+      "traceparent" => ["traceparent", nil],
+      "tracestate" => ["tracestate", nil],
+      "baggage" => ["baggage", nil],
+    }.freeze
+
+    def self.encode_TracingContext(data)
+      encode_fields(ENCODE_TRACING_CONTEXT, data)
     end
 
     ENCODE_TRUSTED_ENDPOINT_SPEC = {
@@ -16966,6 +17510,16 @@ module Cadenya
 
     def self.encode_RevisionSnapshot_Model(data)
       encode_fields(ENCODE_REVISION_SNAPSHOT_MODEL, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_TELEMETRY_DESTINATION = {
+      "type" => ["type", nil],
+      "telemetry_destination" => ["telemetryDestination", ->(_v) { encode_TelemetryDestination(_v) }],
+      "telemetryDestination" => ["telemetryDestination", ->(_v) { encode_TelemetryDestination(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_TelemetryDestination(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_TELEMETRY_DESTINATION, data)
     end
 
   end
