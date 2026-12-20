@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/cadenya/cadenya-ruby/compare/v1.14.0...v1.15.0) (2026-12-20)
+
+
+### Features
+
+* add telemetry destinations and tracing context ([3674ff9](https://github.com/cadenya/cadenya-ruby/commit/3674ff96cf08e5a6169fc6bf90f1a01eebd6a925))
+
 ## [1.14.0](https://github.com/cadenya/cadenya-ruby/compare/v1.13.0...v1.14.0) (2026-12-14)
 
 
