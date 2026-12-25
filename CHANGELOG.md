@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.0](https://github.com/cadenya/cadenya-ruby/compare/v1.15.0...v1.16.0) (2026-12-25)
+
+
+### Features
+
+* add schedule completion notifications and workspace members ([ccada4e](https://github.com/cadenya/cadenya-ruby/commit/ccada4ea88ebeca6589379a3c08412fbde253221))
+
 ## [1.15.0](https://github.com/cadenya/cadenya-ruby/compare/v1.14.0...v1.15.0) (2026-12-20)
 
 
