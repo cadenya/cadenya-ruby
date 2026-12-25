@@ -15,6 +15,26 @@ RSpec.describe "client.workspaces" do
     end
   end
 
+  describe "#list_members" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("WorkspaceService_ListWorkspaceMembers") do
+        result = client.workspaces.list_members(workspace_id: "sample", limit: 1, cursor: "sample", query: "sample")
+        items = result.to_a
+        expect(items.length).to eq(2)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/members")
+          .with(query: hash_including({}))
+          .to_return(status: 200, body: "{\"items\":[{\"actorId\":\"sample\",\"email\":\"sample\",\"name\":\"sample\",\"profileId\":\"sample\"}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
+        client.workspaces.list_members(limit: 1, cursor: "sample", query: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
   describe "#retrieve_temporary" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("WorkspaceService_GetTemporaryWorkspace") do

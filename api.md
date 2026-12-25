@@ -118,7 +118,7 @@ client.workspace_admin.update(workspace_id: nil, metadata: nil, spec: nil, updat
 List workspace members
 
 ```ruby
-client.workspace_admin.list_members(workspace_id: nil, limit: nil, cursor: nil) # => Cadenya::Page of Cadenya::Types::WorkspaceMember
+client.workspace_admin.list_members(workspace_id: nil, limit: nil, cursor: nil, query: nil) # => Cadenya::Page of Cadenya::Types::WorkspaceMember
 ```
 Add a member to a workspace
 
@@ -173,6 +173,11 @@ List workspaces
 
 ```ruby
 client.workspaces.list(limit: nil, cursor: nil, sort_order: nil, include_info: nil, labels: nil) # => Cadenya::Page of Cadenya::Types::Workspace
+```
+List the members of a workspace
+
+```ruby
+client.workspaces.list_members(workspace_id: nil, limit: nil, cursor: nil, query: nil) # => Cadenya::Page of Cadenya::Types::WorkspaceMember
 ```
 Get temporary workspace claim status
 

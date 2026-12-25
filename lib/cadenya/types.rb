@@ -814,15 +814,16 @@ module Cadenya
     AgentScheduleSpecOverlapPolicy = ["OVERLAP_POLICY_UNSPECIFIED", "OVERLAP_POLICY_ALLOW", "OVERLAP_POLICY_SKIP"].freeze
 
     class AgentScheduleSpec
-      attr_reader :schedule, :overlap_policy, :first_user_message, :variation_id, :system_prompt_data, :first_user_message_data
+      attr_reader :schedule, :overlap_policy, :first_user_message, :variation_id, :system_prompt_data, :first_user_message_data, :completion_notification
 
-      def initialize(schedule: nil, overlap_policy: nil, first_user_message: nil, variation_id: nil, system_prompt_data: nil, first_user_message_data: nil)
+      def initialize(schedule: nil, overlap_policy: nil, first_user_message: nil, variation_id: nil, system_prompt_data: nil, first_user_message_data: nil, completion_notification: nil)
         @schedule = schedule
         @overlap_policy = overlap_policy
         @first_user_message = first_user_message
         @variation_id = variation_id
         @system_prompt_data = system_prompt_data
         @first_user_message_data = first_user_message_data
+        @completion_notification = completion_notification
       end
 
       def self.from_json(data)
@@ -833,6 +834,7 @@ module Cadenya
           variation_id: data["variationId"],
           system_prompt_data: data["systemPromptData"],
           first_user_message_data: data["firstUserMessageData"],
+          completion_notification: data["completionNotification"].nil? ? nil : Types::AgentScheduleSpec_CompletionNotification.from_json(data["completionNotification"]),
         )
       end
 
@@ -844,6 +846,30 @@ module Cadenya
           variation_id: Util.plain(@variation_id),
           system_prompt_data: Util.plain(@system_prompt_data),
           first_user_message_data: Util.plain(@first_user_message_data),
+          completion_notification: Util.plain(@completion_notification),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentScheduleSpec_CompletionNotification
+      attr_reader :destinations, :include_last_assistant_message
+
+      def initialize(destinations: nil, include_last_assistant_message: nil)
+        @destinations = destinations
+        @include_last_assistant_message = include_last_assistant_message
+      end
+
+      def self.from_json(data)
+        new(
+          destinations: data["destinations"].nil? ? nil : (data["destinations"]).map { |item| Types.decode_NotificationDestination(item) },
+          include_last_assistant_message: data["includeLastAssistantMessage"],
+        )
+      end
+
+      def to_h
+        {
+          destinations: Util.plain(@destinations),
+          include_last_assistant_message: Util.plain(@include_last_assistant_message),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3349,6 +3375,26 @@ module Cadenya
       end
     end
 
+    class EmailNotificationDestination
+      attr_reader :address
+
+      def initialize(address: nil)
+        @address = address
+      end
+
+      def self.from_json(data)
+        new(
+          address: data["address"],
+        )
+      end
+
+      def to_h
+        {
+          address: Util.plain(@address),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class EnableAPIKeyRequest
       attr_reader :id
 
@@ -4976,6 +5022,16 @@ module Cadenya
           message: Util.plain(@message),
           key: Util.plain(@key),
         }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    def self.decode_NotificationDestination(data)
+      return nil if data.nil? || data["type"].to_s.empty?
+      case data["type"]
+      when "email"
+        Types::NotificationDestination_Email.from_json(data)
+      else
+        raise ArgumentError, "NotificationDestination: unknown type #{data["type"].inspect}"
       end
     end
 
@@ -11639,6 +11695,29 @@ module Cadenya
       end
     end
 
+    class NotificationDestination_Email
+      attr_reader :type, :email
+
+      def initialize(type: nil, email: nil)
+        @type = type
+        @email = email
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          email: data["email"].nil? ? nil : Types::EmailNotificationDestination.from_json(data["email"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          email: Util.plain(@email),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class VariationAssignment_ToolId
       attr_reader :type, :tool_id
 
@@ -15095,10 +15174,22 @@ module Cadenya
       "systemPromptData" => ["systemPromptData", nil],
       "first_user_message_data" => ["firstUserMessageData", nil],
       "firstUserMessageData" => ["firstUserMessageData", nil],
+      "completion_notification" => ["completionNotification", ->(_v) { encode_AgentScheduleSpec_CompletionNotification(_v) }],
+      "completionNotification" => ["completionNotification", ->(_v) { encode_AgentScheduleSpec_CompletionNotification(_v) }],
     }.freeze
 
     def self.encode_AgentScheduleSpec(data)
       encode_fields(ENCODE_AGENT_SCHEDULE_SPEC, data)
+    end
+
+    ENCODE_AGENT_SCHEDULE_SPEC_COMPLETION_NOTIFICATION = {
+      "destinations" => ["destinations", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_NotificationDestination(_v) }).call(_i) } : _v }],
+      "include_last_assistant_message" => ["includeLastAssistantMessage", nil],
+      "includeLastAssistantMessage" => ["includeLastAssistantMessage", nil],
+    }.freeze
+
+    def self.encode_AgentScheduleSpec_CompletionNotification(data)
+      encode_fields(ENCODE_AGENT_SCHEDULE_SPEC_COMPLETION_NOTIFICATION, data)
     end
 
     ENCODE_AGENT_SCHEDULE_SPEC_SCHEDULE = {
@@ -15533,6 +15624,14 @@ module Cadenya
       encode_fields(ENCODE_CREDENTIAL_HEADERS, data)
     end
 
+    ENCODE_EMAIL_NOTIFICATION_DESTINATION = {
+      "address" => ["address", nil],
+    }.freeze
+
+    def self.encode_EmailNotificationDestination(data)
+      encode_fields(ENCODE_EMAIL_NOTIFICATION_DESTINATION, data)
+    end
+
     ENCODE_MCP_ANNOTATIONS = {
       "title" => ["title", nil],
       "read_only_hint" => ["readOnlyHint", nil],
@@ -15747,6 +15846,20 @@ module Cadenya
         (->(_v) { encode_ModelSpec_Capability_Caching(_v) }).call(data)
       when "streaming"
         (->(_v) { encode_ModelSpec_Capability_Streaming(_v) }).call(data)
+      else
+        data
+      end
+    end
+
+    def self.encode_NotificationDestination(data)
+      data = data.to_h if !data.is_a?(Hash) && data.class.name.to_s.start_with?(name.split("::").first + "::Types")
+      unless data.is_a?(Hash)
+        raise TypeError, "expected a Hash (or a decoded Types value object), got #{data.class}"
+      end
+
+      case data["type"] || data[:type]
+      when "email"
+        (->(_v) { encode_NotificationDestination_Email(_v) }).call(data)
       else
         data
       end
@@ -16775,6 +16888,15 @@ module Cadenya
 
     def self.encode_WorkspaceSpec(data)
       encode_fields(ENCODE_WORKSPACE_SPEC, data)
+    end
+
+    ENCODE_NOTIFICATION_DESTINATION_EMAIL = {
+      "type" => ["type", nil],
+      "email" => ["email", ->(_v) { encode_EmailNotificationDestination(_v) }],
+    }.freeze
+
+    def self.encode_NotificationDestination_Email(data)
+      encode_fields(ENCODE_NOTIFICATION_DESTINATION_EMAIL, data)
     end
 
     ENCODE_VARIATION_ASSIGNMENT_TOOL_ID = {

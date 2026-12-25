@@ -91,7 +91,7 @@ RSpec.describe "client.workspace_admin" do
   describe "#list_members" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("WorkspaceAdminService_ListWorkspaceMembers") do
-        result = client.workspace_admin.list_members(workspace_id: "sample", limit: 1, cursor: "sample")
+        result = client.workspace_admin.list_members(workspace_id: "sample", limit: 1, cursor: "sample", query: "sample")
         items = result.to_a
         expect(items.length).to eq(2)
       end
@@ -102,7 +102,7 @@ RSpec.describe "client.workspace_admin" do
         stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/account/workspaces/default_workspace_id/members")
           .with(query: hash_including({}))
           .to_return(status: 200, body: "{\"items\":[{\"actorId\":\"sample\",\"email\":\"sample\",\"name\":\"sample\",\"profileId\":\"sample\"}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
-        client.workspace_admin.list_members(limit: 1, cursor: "sample")
+        client.workspace_admin.list_members(limit: 1, cursor: "sample", query: "sample")
         expect(stub).to have_been_requested
       end
     end
