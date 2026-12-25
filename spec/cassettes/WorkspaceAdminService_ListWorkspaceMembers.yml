@@ -7,7 +7,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/account/workspaces/sample/members?limit=1&cursor=sample
+    uri: https://api.test.example/v1/account/workspaces/sample/members?limit=1&cursor=sample&query=sample
   response:
     body:
       encoding: UTF-8
@@ -26,7 +26,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/account/workspaces/sample/members?limit=1&cursor=cursor_page_2
+    uri: https://api.test.example/v1/account/workspaces/sample/members?limit=1&cursor=cursor_page_2&query=sample
   response:
     body:
       encoding: UTF-8

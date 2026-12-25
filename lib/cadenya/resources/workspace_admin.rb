@@ -84,18 +84,19 @@ module Cadenya
       end
 
       # List workspace members
-      def list_members(workspace_id: nil, limit: nil, cursor: nil, request_options: nil)
+      def list_members(workspace_id: nil, limit: nil, cursor: nil, query: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/account/workspaces/#{Util.path_param('workspaceId', workspace_id)}/members"
         _query = {
           "limit" => limit,
           "cursor" => cursor,
+          "query" => query,
         }
         _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
         _items = (_data["items"] || []).map { |item| Types::WorkspaceMember.from_json(item) }
         _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
         Page.new(_items, _next_cursor) do |_c|
-          list_members(workspace_id: workspace_id, limit: limit, cursor: _c, request_options: request_options)
+          list_members(workspace_id: workspace_id, limit: limit, cursor: _c, query: query, request_options: request_options)
         end
       end
 
