@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/cadenya/cadenya-ruby/compare/v1.16.0...v1.17.0) (2026-12-27)
+
+
+### Features
+
+* add the schedule episodic memory key ([#107](https://github.com/cadenya/cadenya-ruby/issues/107)) ([b62fe09](https://github.com/cadenya/cadenya-ruby/commit/b62fe09ddc9c285f015c1598a34ed0077dd23f5b))
+
 ## [1.16.0](https://github.com/cadenya/cadenya-ruby/compare/v1.15.0...v1.16.0) (2026-12-25)
 
 
