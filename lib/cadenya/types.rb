@@ -814,9 +814,9 @@ module Cadenya
     AgentScheduleSpecOverlapPolicy = ["OVERLAP_POLICY_UNSPECIFIED", "OVERLAP_POLICY_ALLOW", "OVERLAP_POLICY_SKIP"].freeze
 
     class AgentScheduleSpec
-      attr_reader :schedule, :overlap_policy, :first_user_message, :variation_id, :system_prompt_data, :first_user_message_data, :completion_notification
+      attr_reader :schedule, :overlap_policy, :first_user_message, :variation_id, :system_prompt_data, :first_user_message_data, :completion_notification, :episodic_memory_key
 
-      def initialize(schedule: nil, overlap_policy: nil, first_user_message: nil, variation_id: nil, system_prompt_data: nil, first_user_message_data: nil, completion_notification: nil)
+      def initialize(schedule: nil, overlap_policy: nil, first_user_message: nil, variation_id: nil, system_prompt_data: nil, first_user_message_data: nil, completion_notification: nil, episodic_memory_key: nil)
         @schedule = schedule
         @overlap_policy = overlap_policy
         @first_user_message = first_user_message
@@ -824,6 +824,7 @@ module Cadenya
         @system_prompt_data = system_prompt_data
         @first_user_message_data = first_user_message_data
         @completion_notification = completion_notification
+        @episodic_memory_key = episodic_memory_key
       end
 
       def self.from_json(data)
@@ -835,6 +836,7 @@ module Cadenya
           system_prompt_data: data["systemPromptData"],
           first_user_message_data: data["firstUserMessageData"],
           completion_notification: data["completionNotification"].nil? ? nil : Types::AgentScheduleSpec_CompletionNotification.from_json(data["completionNotification"]),
+          episodic_memory_key: data["episodicMemoryKey"],
         )
       end
 
@@ -847,6 +849,7 @@ module Cadenya
           system_prompt_data: Util.plain(@system_prompt_data),
           first_user_message_data: Util.plain(@first_user_message_data),
           completion_notification: Util.plain(@completion_notification),
+          episodic_memory_key: Util.plain(@episodic_memory_key),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1754,6 +1757,16 @@ module Cadenya
     end
 
     class Capability_MaxOutputTokens
+      def self.from_json(_data)
+        new
+      end
+
+      def to_h
+        {}
+      end
+    end
+
+    class Capability_MidConversationTools
       def self.from_json(_data)
         new
       end
@@ -4992,6 +5005,8 @@ module Cadenya
         Types::ModelSpec_Capability_Caching.from_json(data)
       when "streaming"
         Types::ModelSpec_Capability_Streaming.from_json(data)
+      when "midConversationTools"
+        Types::ModelSpec_Capability_MidConversationTools.from_json(data)
       else
         raise ArgumentError, "ModelSpec_Capability: unknown type #{data["type"].inspect}"
       end
@@ -14378,6 +14393,29 @@ module Cadenya
       end
     end
 
+    class ModelSpec_Capability_MidConversationTools
+      attr_reader :type, :mid_conversation_tools
+
+      def initialize(type: nil, mid_conversation_tools: nil)
+        @type = type
+        @mid_conversation_tools = mid_conversation_tools
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          mid_conversation_tools: data["midConversationTools"].nil? ? nil : Types::Capability_MidConversationTools.from_json(data["midConversationTools"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          mid_conversation_tools: Util.plain(@mid_conversation_tools),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CreateAndStreamObjectiveResponse_Objective
       attr_reader :type, :objective
 
@@ -15176,6 +15214,8 @@ module Cadenya
       "firstUserMessageData" => ["firstUserMessageData", nil],
       "completion_notification" => ["completionNotification", ->(_v) { encode_AgentScheduleSpec_CompletionNotification(_v) }],
       "completionNotification" => ["completionNotification", ->(_v) { encode_AgentScheduleSpec_CompletionNotification(_v) }],
+      "episodic_memory_key" => ["episodicMemoryKey", nil],
+      "episodicMemoryKey" => ["episodicMemoryKey", nil],
     }.freeze
 
     def self.encode_AgentScheduleSpec(data)
@@ -15846,6 +15886,8 @@ module Cadenya
         (->(_v) { encode_ModelSpec_Capability_Caching(_v) }).call(data)
       when "streaming"
         (->(_v) { encode_ModelSpec_Capability_Streaming(_v) }).call(data)
+      when "midConversationTools"
+        (->(_v) { encode_ModelSpec_Capability_MidConversationTools(_v) }).call(data)
       else
         data
       end
@@ -17486,6 +17528,16 @@ module Cadenya
 
     def self.encode_ModelSpec_Capability_Streaming(data)
       encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_STREAMING, data)
+    end
+
+    ENCODE_MODEL_SPEC_CAPABILITY_MID_CONVERSATION_TOOLS = {
+      "type" => ["type", nil],
+      "mid_conversation_tools" => ["midConversationTools", nil],
+      "midConversationTools" => ["midConversationTools", nil],
+    }.freeze
+
+    def self.encode_ModelSpec_Capability_MidConversationTools(data)
+      encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_MID_CONVERSATION_TOOLS, data)
     end
 
     ENCODE_REVISION_SNAPSHOT_AGENT = {
