@@ -136,7 +136,7 @@ module Cadenya
       end
 
       # List objective events
-      def list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil, request_options: nil)
+      def list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil, judgement_feedback_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/events"
         _query = {
@@ -147,12 +147,13 @@ module Cadenya
           "windowId" => window_id,
           "sinceEventId" => since_event_id,
           "labels" => labels,
+          "judgementFeedbackId" => judgement_feedback_id,
         }
         _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
         _items = (_data["items"] || []).map { |item| Types::ObjectiveEvent.from_json(item) }
         _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
         Page.new(_items, _next_cursor) do |_c|
-          list_events(objective_id, workspace_id: workspace_id, limit: limit, cursor: _c, sort_order: sort_order, include_info: include_info, window_id: window_id, since_event_id: since_event_id, labels: labels, request_options: request_options)
+          list_events(objective_id, workspace_id: workspace_id, limit: limit, cursor: _c, sort_order: sort_order, include_info: include_info, window_id: window_id, since_event_id: since_event_id, labels: labels, judgement_feedback_id: judgement_feedback_id, request_options: request_options)
         end
       end
 

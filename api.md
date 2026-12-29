@@ -248,7 +248,7 @@ client.agents.create(metadata:, spec:, workspace_id: nil, default_variation: nil
 List feedback for an agent
 
 ```ruby
-client.agents.list_feedback(agent_id, workspace_id: nil, limit: nil, cursor: nil, query: nil, sentiment: nil, agent_variation_id: nil, created_after: nil, created_before: nil, labels: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveFeedback
+client.agents.list_feedback(agent_id, workspace_id: nil, limit: nil, cursor: nil, query: nil, sentiment: nil, agent_variation_id: nil, created_after: nil, created_before: nil, labels: nil, submitted_by_type: nil, judge_id: nil, reviewable_only: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveFeedback
 ```
 List webhook deliveries
 
@@ -289,6 +289,49 @@ Unpublish an agent
 
 ```ruby
 client.agents.unpublish(id, workspace_id: nil) # => Cadenya::Types::Agent
+```
+
+## client.agents.judges
+
+List agent judges
+
+```ruby
+client.agents.judges.list(agent_id:, workspace_id: nil, limit: nil, cursor: nil, query: nil, labels: nil, include_archived: nil, sort_order: nil) # => Cadenya::Page of Cadenya::Types::AgentJudge
+```
+Create an agent judge
+
+```ruby
+client.agents.judges.create(agent_id:, metadata:, spec:, workspace_id: nil) # => Cadenya::Types::AgentJudge
+```
+Get an agent judge
+
+```ruby
+client.agents.judges.retrieve(id, agent_id:, workspace_id: nil) # => Cadenya::Types::AgentJudge
+```
+Update an agent judge
+
+```ruby
+client.agents.judges.update(id, agent_id:, update_mask:, workspace_id: nil, metadata: nil, spec: nil) # => Cadenya::Types::AgentJudge
+```
+Run an enabled judge on an objective
+
+```ruby
+client.agents.judges.run(id, agent_id:, objective_id:, request_id:, workspace_id: nil) # => Cadenya::Types::RunAgentJudgeResponse
+```
+Archive an agent judge
+
+```ruby
+client.agents.judges.archive(id, agent_id:, workspace_id: nil) # => Cadenya::Types::AgentJudge
+```
+Disable an agent judge
+
+```ruby
+client.agents.judges.disable(id, agent_id:, workspace_id: nil) # => Cadenya::Types::AgentJudge
+```
+Enable an agent judge
+
+```ruby
+client.agents.judges.enable(id, agent_id:, workspace_id: nil) # => Cadenya::Types::AgentJudge
 ```
 
 ## client.agents.schedules
@@ -453,7 +496,7 @@ client.models.create(ai_provider_key_id, metadata:, spec:, workspace_id: nil) # 
 List models
 
 ```ruby
-client.models.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, state: nil, ai_provider_key_id: nil, is_assigned: nil, labels: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::Model
+client.models.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, type: nil, state: nil, ai_provider_key_id: nil, is_assigned: nil, labels: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::Model
 ```
 Get a model by ID
 
@@ -582,7 +625,7 @@ client.objectives.respond_to_elicitation(objective_id, elicitation_id:, action:,
 List objective events
 
 ```ruby
-client.objectives.list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveEvent
+client.objectives.list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil, judgement_feedback_id: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveEvent
 ```
 Stream objective events
 

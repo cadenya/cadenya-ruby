@@ -5,10 +5,11 @@
 module Cadenya
   module Resources
     class Agents
-      attr_reader :schedules, :skills, :variations
+      attr_reader :judges, :schedules, :skills, :variations
 
       def initialize(core)
         @core = core
+        @judges = AgentJudges.new(core)
         @schedules = AgentSchedules.new(core)
         @skills = AgentSkills.new(core)
         @variations = AgentVariations.new(core)
@@ -51,7 +52,7 @@ module Cadenya
       end
 
       # List feedback for an agent
-      def list_feedback(agent_id, workspace_id: nil, limit: nil, cursor: nil, query: nil, sentiment: nil, agent_variation_id: nil, created_after: nil, created_before: nil, labels: nil, include_info: nil, request_options: nil)
+      def list_feedback(agent_id, workspace_id: nil, limit: nil, cursor: nil, query: nil, sentiment: nil, agent_variation_id: nil, created_after: nil, created_before: nil, labels: nil, submitted_by_type: nil, judge_id: nil, reviewable_only: nil, include_info: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}/feedback"
         _query = {
@@ -63,13 +64,16 @@ module Cadenya
           "createdAfter" => created_after,
           "createdBefore" => created_before,
           "labels" => labels,
+          "submittedByType" => submitted_by_type,
+          "judgeId" => judge_id,
+          "reviewableOnly" => reviewable_only,
           "includeInfo" => include_info,
         }
         _data = @core.request(:get, _path, query: _query, request_options: request_options) || {}
         _items = (_data["items"] || []).map { |item| Types::ObjectiveFeedback.from_json(item) }
         _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
         Page.new(_items, _next_cursor) do |_c|
-          list_feedback(agent_id, workspace_id: workspace_id, limit: limit, cursor: _c, query: query, sentiment: sentiment, agent_variation_id: agent_variation_id, created_after: created_after, created_before: created_before, labels: labels, include_info: include_info, request_options: request_options)
+          list_feedback(agent_id, workspace_id: workspace_id, limit: limit, cursor: _c, query: query, sentiment: sentiment, agent_variation_id: agent_variation_id, created_after: created_after, created_before: created_before, labels: labels, submitted_by_type: submitted_by_type, judge_id: judge_id, reviewable_only: reviewable_only, include_info: include_info, request_options: request_options)
         end
       end
 

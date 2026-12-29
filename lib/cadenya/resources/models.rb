@@ -22,7 +22,7 @@ module Cadenya
       end
 
       # List models
-      def list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, state: nil, ai_provider_key_id: nil, is_assigned: nil, labels: nil, sort_order: nil, include_info: nil, request_options: nil)
+      def list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, type: nil, state: nil, ai_provider_key_id: nil, is_assigned: nil, labels: nil, sort_order: nil, include_info: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/models"
         _query = {
@@ -30,6 +30,7 @@ module Cadenya
           "cursor" => cursor,
           "prefix" => prefix,
           "query" => query,
+          "type" => type,
           "state" => state,
           "aiProviderKeyId" => ai_provider_key_id,
           "isAssigned" => is_assigned,
@@ -41,7 +42,7 @@ module Cadenya
         _items = (_data["items"] || []).map { |item| Types::Model.from_json(item) }
         _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
         Page.new(_items, _next_cursor) do |_c|
-          list(workspace_id: workspace_id, limit: limit, cursor: _c, prefix: prefix, query: query, state: state, ai_provider_key_id: ai_provider_key_id, is_assigned: is_assigned, labels: labels, sort_order: sort_order, include_info: include_info, request_options: request_options)
+          list(workspace_id: workspace_id, limit: limit, cursor: _c, prefix: prefix, query: query, type: type, state: state, ai_provider_key_id: ai_provider_key_id, is_assigned: is_assigned, labels: labels, sort_order: sort_order, include_info: include_info, request_options: request_options)
         end
       end
 
