@@ -610,6 +610,166 @@ module Cadenya
       end
     end
 
+    AgentJudgeState = ["STATE_UNSPECIFIED", "STATE_DISABLED", "STATE_ENABLED", "STATE_ARCHIVED"].freeze
+
+    class AgentJudge
+      attr_reader :metadata, :spec, :info, :state
+
+      def initialize(metadata: nil, spec: nil, info: nil, state: nil)
+        @metadata = metadata
+        @spec = spec
+        @info = info
+        @state = state
+      end
+
+      def self.from_json(data)
+        new(
+          metadata: data["metadata"].nil? ? nil : Types::ResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentJudgeSpec.from_json(data["spec"]),
+          info: data["info"].nil? ? nil : Types::AgentJudgeInfo.from_json(data["info"]),
+          state: data["state"],
+        )
+      end
+
+      def to_h
+        {
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          info: Util.plain(@info),
+          state: Util.plain(@state),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentJudgeInfo
+      attr_reader :agent_id, :models
+
+      def initialize(agent_id: nil, models: nil)
+        @agent_id = agent_id
+        @models = models
+      end
+
+      def self.from_json(data)
+        new(
+          agent_id: data["agentId"],
+          models: data["models"].nil? ? nil : (data["models"]).map { |item| Types::ResourceMetadata.from_json(item) },
+        )
+      end
+
+      def to_h
+        {
+          agent_id: Util.plain(@agent_id),
+          models: Util.plain(@models),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentJudgeRubric
+      attr_reader :criterion, :not_applicable, :levels, :flag_below
+
+      def initialize(criterion: nil, not_applicable: nil, levels: nil, flag_below: nil)
+        @criterion = criterion
+        @not_applicable = not_applicable
+        @levels = levels
+        @flag_below = flag_below
+      end
+
+      def self.from_json(data)
+        new(
+          criterion: data["criterion"],
+          not_applicable: data["notApplicable"],
+          levels: data["levels"].nil? ? nil : (data["levels"]).map { |item| Types::AgentJudgeRubric_Level.from_json(item) },
+          flag_below: data["flagBelow"],
+        )
+      end
+
+      def to_h
+        {
+          criterion: Util.plain(@criterion),
+          not_applicable: Util.plain(@not_applicable),
+          levels: Util.plain(@levels),
+          flag_below: Util.plain(@flag_below),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentJudgeRubric_Level
+      attr_reader :name, :description
+
+      def initialize(name: nil, description: nil)
+        @name = name
+        @description = description
+      end
+
+      def self.from_json(data)
+        new(
+          name: data["name"],
+          description: data["description"],
+        )
+      end
+
+      def to_h
+        {
+          name: Util.plain(@name),
+          description: Util.plain(@description),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AgentJudgeSpec
+      attr_reader :trigger, :rubric, :model_configs
+
+      def initialize(trigger: nil, rubric: nil, model_configs: nil)
+        @trigger = trigger
+        @rubric = rubric
+        @model_configs = model_configs
+      end
+
+      def self.from_json(data)
+        new(
+          trigger: data["trigger"].nil? ? nil : Types::AgentJudgeTrigger.from_json(data["trigger"]),
+          rubric: data["rubric"].nil? ? nil : Types::AgentJudgeRubric.from_json(data["rubric"]),
+          model_configs: data["modelConfigs"].nil? ? nil : (data["modelConfigs"]).map { |item| Types::AgentVariationSpec_ModelConfig.from_json(item) },
+        )
+      end
+
+      def to_h
+        {
+          trigger: Util.plain(@trigger),
+          rubric: Util.plain(@rubric),
+          model_configs: Util.plain(@model_configs),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    AgentJudgeTriggerType = ["TYPE_UNSPECIFIED", "TYPE_MANUAL", "TYPE_IDLE"].freeze
+
+    class AgentJudgeTrigger
+      attr_reader :type, :sampling_percentage, :max_judgements_per_objective
+
+      def initialize(type: nil, sampling_percentage: nil, max_judgements_per_objective: nil)
+        @type = type
+        @sampling_percentage = sampling_percentage
+        @max_judgements_per_objective = max_judgements_per_objective
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          sampling_percentage: data["samplingPercentage"],
+          max_judgements_per_objective: data["maxJudgementsPerObjective"],
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          sampling_percentage: Util.plain(@sampling_percentage),
+          max_judgements_per_objective: Util.plain(@max_judgements_per_objective),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     AgentPoolState = ["AGENT_POOL_STATE_UNSPECIFIED", "AGENT_POOL_STATE_ACTIVE", "AGENT_POOL_STATE_INACTIVE", "AGENT_POOL_STATE_ARCHIVED"].freeze
 
     class AgentPool
@@ -1039,9 +1199,9 @@ module Cadenya
     AgentSpecVariationSelectionMode = ["VARIATION_SELECTION_MODE_UNSPECIFIED", "VARIATION_SELECTION_MODE_RANDOM", "VARIATION_SELECTION_MODE_WEIGHTED"].freeze
 
     class AgentSpec
-      attr_reader :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories, :telemetry
+      attr_reader :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories, :telemetry, :objective_idle_timeout
 
-      def initialize(description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil, telemetry: nil)
+      def initialize(description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil, telemetry: nil, objective_idle_timeout: nil)
         @description = description
         @webhook_events_url = webhook_events_url
         @variation_selection_mode = variation_selection_mode
@@ -1051,6 +1211,7 @@ module Cadenya
         @episodic_memory_ttl = episodic_memory_ttl
         @always_include_subject_memories = always_include_subject_memories
         @telemetry = telemetry
+        @objective_idle_timeout = objective_idle_timeout
       end
 
       def self.from_json(data)
@@ -1064,6 +1225,7 @@ module Cadenya
           episodic_memory_ttl: data["episodicMemoryTtl"],
           always_include_subject_memories: data["alwaysIncludeSubjectMemories"],
           telemetry: data["telemetry"].nil? ? nil : Types::AgentTelemetryConfig.from_json(data["telemetry"]),
+          objective_idle_timeout: data["objectiveIdleTimeout"],
         )
       end
 
@@ -1078,6 +1240,7 @@ module Cadenya
           episodic_memory_ttl: Util.plain(@episodic_memory_ttl),
           always_include_subject_memories: Util.plain(@always_include_subject_memories),
           telemetry: Util.plain(@telemetry),
+          objective_idle_timeout: Util.plain(@objective_idle_timeout),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1398,6 +1561,32 @@ module Cadenya
           workspace_id: Util.plain(@workspace_id),
           objective_id: Util.plain(@objective_id),
           tool_call_id: Util.plain(@tool_call_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ArchiveAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :id
+
+      def initialize(workspace_id: nil, agent_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          id: Util.plain(@id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1819,6 +2008,16 @@ module Cadenya
     end
 
     class Capability_Streaming
+      def self.from_json(_data)
+        new
+      end
+
+      def to_h
+        {}
+      end
+    end
+
+    class Capability_StructuredOutput
       def self.from_json(_data)
         new
       end
@@ -2268,6 +2467,35 @@ module Cadenya
           name: Util.plain(@name),
           external_id: Util.plain(@external_id),
           labels: Util.plain(@labels),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class CreateAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :metadata, :spec
+
+      def initialize(workspace_id: nil, agent_id: nil, metadata: nil, spec: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @metadata = metadata
+        @spec = spec
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          metadata: data["metadata"].nil? ? nil : Types::CreateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentJudgeSpec.from_json(data["spec"]),
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3342,6 +3570,32 @@ module Cadenya
       end
     end
 
+    class DisableAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :id
+
+      def initialize(workspace_id: nil, agent_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class DisableModelRequest
       attr_reader :workspace_id, :id
 
@@ -3428,6 +3682,32 @@ module Cadenya
       end
     end
 
+    class EnableAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :id
+
+      def initialize(workspace_id: nil, agent_id: nil, id: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @id = id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          id: data["id"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class EnableModelRequest
       attr_reader :workspace_id, :id
 
@@ -3470,6 +3750,38 @@ module Cadenya
         {
           workspace_id: Util.plain(@workspace_id),
           id: Util.plain(@id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class FeedbackJudgement
+      attr_reader :judge_id, :revision, :level_name, :window_id, :cutoff
+
+      def initialize(judge_id: nil, revision: nil, level_name: nil, window_id: nil, cutoff: nil)
+        @judge_id = judge_id
+        @revision = revision
+        @level_name = level_name
+        @window_id = window_id
+        @cutoff = cutoff
+      end
+
+      def self.from_json(data)
+        new(
+          judge_id: data["judgeId"],
+          revision: data["revision"],
+          level_name: data["levelName"],
+          window_id: data["windowId"],
+          cutoff: data["cutoff"],
+        )
+      end
+
+      def to_h
+        {
+          judge_id: Util.plain(@judge_id),
+          revision: Util.plain(@revision),
+          level_name: Util.plain(@level_name),
+          window_id: Util.plain(@window_id),
+          cutoff: Util.plain(@cutoff),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3663,6 +3975,29 @@ module Cadenya
       def self.from_json(data)
         new(
           items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::ObjectiveFeedback.from_json(item) },
+          pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
+        )
+      end
+
+      def to_h
+        {
+          items: Util.plain(@items),
+          pagination: Util.plain(@pagination),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ListAgentJudgesResponse
+      attr_reader :items, :pagination
+
+      def initialize(items: nil, pagination: nil)
+        @items = items
+        @pagination = pagination
+      end
+
+      def self.from_json(data)
+        new(
+          items: data["items"].nil? ? nil : (data["items"]).map { |item| Types::AgentJudge.from_json(item) },
           pagination: data["pagination"].nil? ? nil : Types::Page.from_json(data["pagination"]),
         )
       end
@@ -4942,10 +5277,13 @@ module Cadenya
       end
     end
 
-    class ModelSpec
-      attr_reader :provider, :family, :max_input_tokens, :max_output_tokens, :input_price_per_million_tokens, :output_price_per_million_tokens, :cached_input_price_per_million_tokens, :capabilities, :provider_model_id
+    ModelSpecType = ["TYPE_UNSPECIFIED", "TYPE_LLM", "TYPE_DECISION"].freeze
 
-      def initialize(provider: nil, family: nil, max_input_tokens: nil, max_output_tokens: nil, input_price_per_million_tokens: nil, output_price_per_million_tokens: nil, cached_input_price_per_million_tokens: nil, capabilities: nil, provider_model_id: nil)
+    class ModelSpec
+      attr_reader :type, :provider, :family, :max_input_tokens, :max_output_tokens, :input_price_per_million_tokens, :output_price_per_million_tokens, :cached_input_price_per_million_tokens, :capabilities, :provider_model_id
+
+      def initialize(type: nil, provider: nil, family: nil, max_input_tokens: nil, max_output_tokens: nil, input_price_per_million_tokens: nil, output_price_per_million_tokens: nil, cached_input_price_per_million_tokens: nil, capabilities: nil, provider_model_id: nil)
+        @type = type
         @provider = provider
         @family = family
         @max_input_tokens = max_input_tokens
@@ -4959,6 +5297,7 @@ module Cadenya
 
       def self.from_json(data)
         new(
+          type: data["type"],
           provider: data["provider"],
           family: data["family"],
           max_input_tokens: data["maxInputTokens"],
@@ -4973,6 +5312,7 @@ module Cadenya
 
       def to_h
         {
+          type: Util.plain(@type),
           provider: Util.plain(@provider),
           family: Util.plain(@family),
           max_input_tokens: Util.plain(@max_input_tokens),
@@ -5007,6 +5347,8 @@ module Cadenya
         Types::ModelSpec_Capability_Streaming.from_json(data)
       when "midConversationTools"
         Types::ModelSpec_Capability_MidConversationTools.from_json(data)
+      when "structuredOutput"
+        Types::ModelSpec_Capability_StructuredOutput.from_json(data)
       else
         raise ArgumentError, "ModelSpec_Capability: unknown type #{data["type"].inspect}"
       end
@@ -5050,7 +5392,7 @@ module Cadenya
       end
     end
 
-    ObjectiveState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
+    ObjectiveState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING", "OBJECTIVE_STATE_IDLE"].freeze
 
     ObjectiveSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
@@ -5638,9 +5980,11 @@ module Cadenya
     end
 
     class ObjectiveFeedbackInfo
-      attr_reader :submitted_by, :objective, :agent_variation
+      attr_reader :judgement, :reviewable, :submitted_by, :objective, :agent_variation
 
-      def initialize(submitted_by: nil, objective: nil, agent_variation: nil)
+      def initialize(judgement: nil, reviewable: nil, submitted_by: nil, objective: nil, agent_variation: nil)
+        @judgement = judgement
+        @reviewable = reviewable
         @submitted_by = submitted_by
         @objective = objective
         @agent_variation = agent_variation
@@ -5648,6 +5992,8 @@ module Cadenya
 
       def self.from_json(data)
         new(
+          judgement: data["judgement"].nil? ? nil : Types::FeedbackJudgement.from_json(data["judgement"]),
+          reviewable: data["reviewable"],
           submitted_by: data["submittedBy"].nil? ? nil : Types::Profile.from_json(data["submittedBy"]),
           objective: data["objective"].nil? ? nil : Types::BareMetadata.from_json(data["objective"]),
           agent_variation: data["agentVariation"].nil? ? nil : Types::BareMetadata.from_json(data["agentVariation"]),
@@ -5656,6 +6002,8 @@ module Cadenya
 
       def to_h
         {
+          judgement: Util.plain(@judgement),
+          reviewable: Util.plain(@reviewable),
           submitted_by: Util.plain(@submitted_by),
           objective: Util.plain(@objective),
           agent_variation: Util.plain(@agent_variation),
@@ -5923,9 +6271,9 @@ module Cadenya
       end
     end
 
-    ObjectiveStateChangedFromState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
+    ObjectiveStateChangedFromState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING", "OBJECTIVE_STATE_IDLE"].freeze
 
-    ObjectiveStateChangedToState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
+    ObjectiveStateChangedToState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING", "OBJECTIVE_STATE_IDLE"].freeze
 
     class ObjectiveStateChanged
       attr_reader :from_state, :to_state, :message
@@ -6543,7 +6891,7 @@ module Cadenya
       end
     end
 
-    ProfileSpecType = ["PROFILE_TYPE_UNSPECIFIED", "PROFILE_TYPE_USER", "PROFILE_TYPE_API_KEY", "PROFILE_TYPE_SYSTEM"].freeze
+    ProfileSpecType = ["PROFILE_TYPE_UNSPECIFIED", "PROFILE_TYPE_USER", "PROFILE_TYPE_API_KEY", "PROFILE_TYPE_SYSTEM", "PROFILE_TYPE_JUDGE"].freeze
 
     class ProfileSpec
       attr_reader :email, :name, :type
@@ -7231,6 +7579,8 @@ module Cadenya
         Types::RevisionSnapshot_Model.from_json(data)
       when "telemetryDestination"
         Types::RevisionSnapshot_TelemetryDestination.from_json(data)
+      when "agentJudge"
+        Types::RevisionSnapshot_AgentJudge.from_json(data)
       else
         raise ArgumentError, "RevisionSnapshot: unknown type #{data["type"].inspect}"
       end
@@ -7315,6 +7665,58 @@ module Cadenya
       def to_h
         {
           webhook_events_hmac_secret: Util.plain(@webhook_events_hmac_secret),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RunAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :id, :objective_id, :request_id
+
+      def initialize(workspace_id: nil, agent_id: nil, id: nil, objective_id: nil, request_id: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @id = id
+        @objective_id = objective_id
+        @request_id = request_id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          id: data["id"],
+          objective_id: data["objectiveId"],
+          request_id: data["requestId"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          id: Util.plain(@id),
+          objective_id: Util.plain(@objective_id),
+          request_id: Util.plain(@request_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RunAgentJudgeResponse
+      attr_reader :workflow_id
+
+      def initialize(workflow_id: nil)
+        @workflow_id = workflow_id
+      end
+
+      def self.from_json(data)
+        new(
+          workflow_id: data["workflowId"],
+        )
+      end
+
+      def to_h
+        {
+          workflow_id: Util.plain(@workflow_id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -10137,6 +10539,41 @@ module Cadenya
       end
     end
 
+    class UpdateAgentJudgeRequest
+      attr_reader :workspace_id, :agent_id, :id, :metadata, :spec, :update_mask
+
+      def initialize(workspace_id: nil, agent_id: nil, id: nil, metadata: nil, spec: nil, update_mask: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @id = id
+        @metadata = metadata
+        @spec = spec
+        @update_mask = update_mask
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          id: data["id"],
+          metadata: data["metadata"].nil? ? nil : Types::UpdateResourceMetadata.from_json(data["metadata"]),
+          spec: data["spec"].nil? ? nil : Types::AgentJudgeSpec.from_json(data["spec"]),
+          update_mask: data["updateMask"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          id: Util.plain(@id),
+          metadata: Util.plain(@metadata),
+          spec: Util.plain(@spec),
+          update_mask: Util.plain(@update_mask),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class UpdateAgentPoolRequest
       attr_reader :workspace_id, :id, :metadata, :spec, :update_mask
 
@@ -11710,29 +12147,6 @@ module Cadenya
       end
     end
 
-    class NotificationDestination_Email
-      attr_reader :type, :email
-
-      def initialize(type: nil, email: nil)
-        @type = type
-        @email = email
-      end
-
-      def self.from_json(data)
-        new(
-          type: data["type"],
-          email: data["email"].nil? ? nil : Types::EmailNotificationDestination.from_json(data["email"]),
-        )
-      end
-
-      def to_h
-        {
-          type: Util.plain(@type),
-          email: Util.plain(@email),
-        }.reject { |_k, v| v.nil? }
-      end
-    end
-
     class VariationAssignment_ToolId
       attr_reader :type, :tool_id
 
@@ -11821,6 +12235,29 @@ module Cadenya
         {
           type: Util.plain(@type),
           agent_pool_id: Util.plain(@agent_pool_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class NotificationDestination_Email
+      attr_reader :type, :email
+
+      def initialize(type: nil, email: nil)
+        @type = type
+        @email = email
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          email: data["email"].nil? ? nil : Types::EmailNotificationDestination.from_json(data["email"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          email: Util.plain(@email),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -14416,6 +14853,29 @@ module Cadenya
       end
     end
 
+    class ModelSpec_Capability_StructuredOutput
+      attr_reader :type, :structured_output
+
+      def initialize(type: nil, structured_output: nil)
+        @type = type
+        @structured_output = structured_output
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          structured_output: data["structuredOutput"].nil? ? nil : Types::Capability_StructuredOutput.from_json(data["structuredOutput"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          structured_output: Util.plain(@structured_output),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CreateAndStreamObjectiveResponse_Objective
       attr_reader :type, :objective
 
@@ -14830,6 +15290,29 @@ module Cadenya
       end
     end
 
+    class RevisionSnapshot_AgentJudge
+      attr_reader :type, :agent_judge
+
+      def initialize(type: nil, agent_judge: nil)
+        @type = type
+        @agent_judge = agent_judge
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          agent_judge: data["agentJudge"].nil? ? nil : Types::AgentJudge.from_json(data["agentJudge"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          agent_judge: Util.plain(@agent_judge),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     WidgetSessionErrorReason = ["TOKEN_EXPIRED", "SESSION_REVOKED", "SESSION_EXPIRED", "SESSION_EXHAUSTED"].freeze
 
     class WidgetSessionErrorInfo
@@ -14869,15 +15352,19 @@ module Cadenya
 
     AgentServiceListAgentFeedbackSentiment = ["FEEDBACK_SENTIMENT_UNSPECIFIED", "FEEDBACK_SENTIMENT_POSITIVE", "FEEDBACK_SENTIMENT_NEGATIVE"].freeze
 
+    AgentServiceListAgentFeedbackSubmittedByType = ["PROFILE_TYPE_UNSPECIFIED", "PROFILE_TYPE_USER", "PROFILE_TYPE_API_KEY", "PROFILE_TYPE_SYSTEM", "PROFILE_TYPE_JUDGE"].freeze
+
     AddAgentVariationSkillRequestExecution2 = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
     UpdateAgentVariationSkillRequestExecution2 = ["SKILL_EXECUTION_UNSPECIFIED", "SKILL_EXECUTION_INLINE", "SKILL_EXECUTION_SUB_AGENT"].freeze
 
     AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED", "OBJECTIVE_EVENT_TYPE_FEEDBACK_SUBMITTED"].freeze
 
+    ModelServiceListModelsType = ["TYPE_UNSPECIFIED", "TYPE_LLM", "TYPE_DECISION"].freeze
+
     ModelServiceListModelsState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED"].freeze
 
-    ObjectiveServiceListObjectivesState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING"].freeze
+    ObjectiveServiceListObjectivesState = ["OBJECTIVE_STATE_UNSPECIFIED", "OBJECTIVE_STATE_PENDING", "OBJECTIVE_STATE_RUNNING", "OBJECTIVE_STATE_WAITING", "OBJECTIVE_STATE_FAILED", "OBJECTIVE_STATE_CANCELLED", "OBJECTIVE_STATE_FINALIZED", "OBJECTIVE_STATE_TIMED_OUT", "OBJECTIVE_STATE_INTERRUPTING", "OBJECTIVE_STATE_IDLE"].freeze
 
     CreateObjectiveRequestSubAgentInheritance2 = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
@@ -15125,6 +15612,73 @@ module Cadenya
       encode_fields(ENCODE_AGENT_INFO, data, drop: DROP_AGENT_INFO)
     end
 
+    ENCODE_AGENT_JUDGE = {
+      "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
+      "spec" => ["spec", ->(_v) { encode_AgentJudgeSpec(_v) }],
+      "info" => ["info", ->(_v) { encode_AgentJudgeInfo(_v) }],
+    }.freeze
+
+    DROP_AGENT_JUDGE = ["state"].freeze
+
+    def self.encode_AgentJudge(data)
+      encode_fields(ENCODE_AGENT_JUDGE, data, drop: DROP_AGENT_JUDGE)
+    end
+
+    ENCODE_AGENT_JUDGE_INFO = {
+      "agent_id" => ["agentId", nil],
+      "agentId" => ["agentId", nil],
+      "models" => ["models", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_ResourceMetadata(_v) }).call(_i) } : _v }],
+    }.freeze
+
+    def self.encode_AgentJudgeInfo(data)
+      encode_fields(ENCODE_AGENT_JUDGE_INFO, data)
+    end
+
+    ENCODE_AGENT_JUDGE_RUBRIC = {
+      "criterion" => ["criterion", nil],
+      "not_applicable" => ["notApplicable", nil],
+      "notApplicable" => ["notApplicable", nil],
+      "levels" => ["levels", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AgentJudgeRubric_Level(_v) }).call(_i) } : _v }],
+      "flag_below" => ["flagBelow", nil],
+      "flagBelow" => ["flagBelow", nil],
+    }.freeze
+
+    def self.encode_AgentJudgeRubric(data)
+      encode_fields(ENCODE_AGENT_JUDGE_RUBRIC, data)
+    end
+
+    ENCODE_AGENT_JUDGE_RUBRIC_LEVEL = {
+      "name" => ["name", nil],
+      "description" => ["description", nil],
+    }.freeze
+
+    def self.encode_AgentJudgeRubric_Level(data)
+      encode_fields(ENCODE_AGENT_JUDGE_RUBRIC_LEVEL, data)
+    end
+
+    ENCODE_AGENT_JUDGE_SPEC = {
+      "trigger" => ["trigger", ->(_v) { encode_AgentJudgeTrigger(_v) }],
+      "rubric" => ["rubric", ->(_v) { encode_AgentJudgeRubric(_v) }],
+      "model_configs" => ["modelConfigs", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AgentVariationSpec_ModelConfig(_v) }).call(_i) } : _v }],
+      "modelConfigs" => ["modelConfigs", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AgentVariationSpec_ModelConfig(_v) }).call(_i) } : _v }],
+    }.freeze
+
+    def self.encode_AgentJudgeSpec(data)
+      encode_fields(ENCODE_AGENT_JUDGE_SPEC, data)
+    end
+
+    ENCODE_AGENT_JUDGE_TRIGGER = {
+      "type" => ["type", nil],
+      "sampling_percentage" => ["samplingPercentage", nil],
+      "samplingPercentage" => ["samplingPercentage", nil],
+      "max_judgements_per_objective" => ["maxJudgementsPerObjective", nil],
+      "maxJudgementsPerObjective" => ["maxJudgementsPerObjective", nil],
+    }.freeze
+
+    def self.encode_AgentJudgeTrigger(data)
+      encode_fields(ENCODE_AGENT_JUDGE_TRIGGER, data)
+    end
+
     ENCODE_AGENT_POOL = {
       "metadata" => ["metadata", ->(_v) { encode_ResourceMetadata(_v) }],
       "spec" => ["spec", ->(_v) { encode_AgentPoolSpec(_v) }],
@@ -15291,6 +15845,8 @@ module Cadenya
       "always_include_subject_memories" => ["alwaysIncludeSubjectMemories", nil],
       "alwaysIncludeSubjectMemories" => ["alwaysIncludeSubjectMemories", nil],
       "telemetry" => ["telemetry", ->(_v) { encode_AgentTelemetryConfig(_v) }],
+      "objective_idle_timeout" => ["objectiveIdleTimeout", nil],
+      "objectiveIdleTimeout" => ["objectiveIdleTimeout", nil],
     }.freeze
 
     def self.encode_AgentSpec(data)
@@ -15842,6 +16398,7 @@ module Cadenya
     end
 
     ENCODE_MODEL_SPEC = {
+      "type" => ["type", nil],
       "provider" => ["provider", nil],
       "family" => ["family", nil],
       "max_input_tokens" => ["maxInputTokens", nil],
@@ -15888,6 +16445,8 @@ module Cadenya
         (->(_v) { encode_ModelSpec_Capability_Streaming(_v) }).call(data)
       when "midConversationTools"
         (->(_v) { encode_ModelSpec_Capability_MidConversationTools(_v) }).call(data)
+      when "structuredOutput"
+        (->(_v) { encode_ModelSpec_Capability_StructuredOutput(_v) }).call(data)
       else
         data
       end
@@ -16053,6 +16612,8 @@ module Cadenya
         (->(_v) { encode_RevisionSnapshot_Model(_v) }).call(data)
       when "telemetryDestination"
         (->(_v) { encode_RevisionSnapshot_TelemetryDestination(_v) }).call(data)
+      when "agentJudge"
+        (->(_v) { encode_RevisionSnapshot_AgentJudge(_v) }).call(data)
       else
         data
       end
@@ -16932,15 +17493,6 @@ module Cadenya
       encode_fields(ENCODE_WORKSPACE_SPEC, data)
     end
 
-    ENCODE_NOTIFICATION_DESTINATION_EMAIL = {
-      "type" => ["type", nil],
-      "email" => ["email", ->(_v) { encode_EmailNotificationDestination(_v) }],
-    }.freeze
-
-    def self.encode_NotificationDestination_Email(data)
-      encode_fields(ENCODE_NOTIFICATION_DESTINATION_EMAIL, data)
-    end
-
     ENCODE_VARIATION_ASSIGNMENT_TOOL_ID = {
       "type" => ["type", nil],
       "tool_id" => ["toolId", nil],
@@ -16979,6 +17531,15 @@ module Cadenya
 
     def self.encode_VariationAssignment_AgentPoolId(data)
       encode_fields(ENCODE_VARIATION_ASSIGNMENT_AGENT_POOL_ID, data)
+    end
+
+    ENCODE_NOTIFICATION_DESTINATION_EMAIL = {
+      "type" => ["type", nil],
+      "email" => ["email", ->(_v) { encode_EmailNotificationDestination(_v) }],
+    }.freeze
+
+    def self.encode_NotificationDestination_Email(data)
+      encode_fields(ENCODE_NOTIFICATION_DESTINATION_EMAIL, data)
     end
 
     ENCODE_TOOL_SET_ADAPTER_MCP_VARIANT = {
@@ -17540,6 +18101,16 @@ module Cadenya
       encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_MID_CONVERSATION_TOOLS, data)
     end
 
+    ENCODE_MODEL_SPEC_CAPABILITY_STRUCTURED_OUTPUT = {
+      "type" => ["type", nil],
+      "structured_output" => ["structuredOutput", nil],
+      "structuredOutput" => ["structuredOutput", nil],
+    }.freeze
+
+    def self.encode_ModelSpec_Capability_StructuredOutput(data)
+      encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_STRUCTURED_OUTPUT, data)
+    end
+
     ENCODE_REVISION_SNAPSHOT_AGENT = {
       "type" => ["type", nil],
       "agent" => ["agent", ->(_v) { encode_Agent(_v) }],
@@ -17694,6 +18265,16 @@ module Cadenya
 
     def self.encode_RevisionSnapshot_TelemetryDestination(data)
       encode_fields(ENCODE_REVISION_SNAPSHOT_TELEMETRY_DESTINATION, data)
+    end
+
+    ENCODE_REVISION_SNAPSHOT_AGENT_JUDGE = {
+      "type" => ["type", nil],
+      "agent_judge" => ["agentJudge", ->(_v) { encode_AgentJudge(_v) }],
+      "agentJudge" => ["agentJudge", ->(_v) { encode_AgentJudge(_v) }],
+    }.freeze
+
+    def self.encode_RevisionSnapshot_AgentJudge(data)
+      encode_fields(ENCODE_REVISION_SNAPSHOT_AGENT_JUDGE, data)
     end
 
   end

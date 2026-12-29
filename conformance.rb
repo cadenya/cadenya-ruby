@@ -75,7 +75,7 @@ run("AgentPoolService_DeactivateAgentPool") { client.agent_pools.deactivate("sam
 run("AgentPoolService_UnarchiveAgentPool") { client.agent_pools.unarchive("sample", workspace_id: "sample") }
 run("AgentService_ListAgents") { check_page(client.agents.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", state: "STATE_DRAFT", variation_selection_mode: "VARIATION_SELECTION_MODE_RANDOM", labels: "sample", sort_order: "sample", include_info: true)) }
 run("AgentService_CreateAgent") { client.agents.create(workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, default_variation: {"metadata" => {"name" => "sample"}, "spec" => {}}) }
-run("AgentService_ListAgentFeedback") { check_page(client.agents.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", include_info: true)) }
+run("AgentService_ListAgentFeedback") { check_page(client.agents.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", submitted_by_type: "PROFILE_TYPE_USER", judge_id: "sample", reviewable_only: true, include_info: true)) }
 run("AgentService_ListAgentWebhookDeliveries") { check_page(client.agents.list_webhook_deliveries("sample", workspace_id: "sample", cursor: "sample", limit: 1, objective_id: "sample", event_type: "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", labels: "sample")) }
 run("AgentService_GetAgent") { client.agents.retrieve("sample", workspace_id: "sample") }
 run("AgentService_DeleteAgent") { client.agents.delete("sample", workspace_id: "sample") }
@@ -84,6 +84,14 @@ run("AgentService_ArchiveAgent") { client.agents.archive("sample", workspace_id:
 run("AgentService_PublishAgent") { client.agents.publish("sample", workspace_id: "sample") }
 run("AgentService_UnarchiveAgent") { client.agents.unarchive("sample", workspace_id: "sample") }
 run("AgentService_UnpublishAgent") { client.agents.unpublish("sample", workspace_id: "sample") }
+run("AgentJudgeService_ListAgentJudges") { check_page(client.agents.judges.list(workspace_id: "sample", agent_id: "sample", limit: 1, cursor: "sample", query: "sample", labels: "sample", include_archived: true, sort_order: "sample")) }
+run("AgentJudgeService_CreateAgentJudge") { client.agents.judges.create(workspace_id: "sample", agent_id: "sample", metadata: {"name" => "sample"}, spec: {"model_configs" => [{"model_id" => "sample"}], "rubric" => {"criterion" => "sample", "flag_below" => 1, "levels" => [{"description" => "sample", "name" => "sample"}]}, "trigger" => {"type" => "TYPE_MANUAL"}}) }
+run("AgentJudgeService_GetAgentJudge") { client.agents.judges.retrieve("sample", workspace_id: "sample", agent_id: "sample") }
+run("AgentJudgeService_UpdateAgentJudge") { client.agents.judges.update("sample", workspace_id: "sample", agent_id: "sample", metadata: {"name" => "sample"}, spec: {"model_configs" => [{"model_id" => "sample"}], "rubric" => {"criterion" => "sample", "flag_below" => 1, "levels" => [{"description" => "sample", "name" => "sample"}]}, "trigger" => {"type" => "TYPE_MANUAL"}}, update_mask: "sample") }
+run("AgentJudgeService_RunAgentJudge") { client.agents.judges.run("sample", workspace_id: "sample", agent_id: "sample", objective_id: "sample", request_id: "sample") }
+run("AgentJudgeService_ArchiveAgentJudge") { client.agents.judges.archive("sample", workspace_id: "sample", agent_id: "sample") }
+run("AgentJudgeService_DisableAgentJudge") { client.agents.judges.disable("sample", workspace_id: "sample", agent_id: "sample") }
+run("AgentJudgeService_EnableAgentJudge") { client.agents.judges.enable("sample", workspace_id: "sample", agent_id: "sample") }
 run("AgentScheduleService_ListAgentSchedules") { check_page(client.agents.schedules.list("sample", workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", labels: "sample", sort_order: "sample", include_info: true)) }
 run("AgentScheduleService_CreateAgentSchedule") { client.agents.schedules.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"schedule" => {}}) }
 run("AgentScheduleService_GetAgentSchedule") { client.agents.schedules.retrieve("sample", "sample", workspace_id: "sample") }
@@ -113,7 +121,7 @@ run("AIProviderKeyService_GetAIProviderKey") { client.ai_provider_keys.retrieve(
 run("AIProviderKeyService_DeleteAIProviderKey") { client.ai_provider_keys.delete("sample", workspace_id: "sample") }
 run("AIProviderKeyService_UpdateAIProviderKey") { client.ai_provider_keys.update("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample", credential_patch: {}) }
 run("ModelService_CreateModel") { client.models.create("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"capabilities" => [{"temperature" => {}, "type" => "temperature"}], "family" => "sample", "input_price_per_million_tokens" => "sample", "max_input_tokens" => 1, "max_output_tokens" => 1, "output_price_per_million_tokens" => "sample", "provider" => "sample", "provider_model_id" => "sample"}) }
-run("ModelService_ListModels") { check_page(client.models.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)) }
+run("ModelService_ListModels") { check_page(client.models.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", type: "TYPE_LLM", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)) }
 run("ModelService_GetModel") { client.models.retrieve("sample", workspace_id: "sample") }
 run("ModelService_UpdateModel") { client.models.update("sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {"capabilities" => [{"temperature" => {}, "type" => "temperature"}], "family" => "sample", "input_price_per_million_tokens" => "sample", "max_input_tokens" => 1, "max_output_tokens" => 1, "output_price_per_million_tokens" => "sample", "provider" => "sample", "provider_model_id" => "sample"}, pricing_override: {}, update_mask: "sample") }
 run("ModelService_DisableModel") { client.models.disable("sample", workspace_id: "sample") }
@@ -137,7 +145,7 @@ run("ObjectiveService_GetObjectiveDiagnostics") { client.objectives.retrieve_dia
 run("ObjectiveService_ListObjectiveElicitations") { check_page(client.objectives.list_elicitations("sample", workspace_id: "sample", limit: 1, cursor: "sample", tool_call_id: "sample", state: "OBJECTIVE_ELICITATION_STATE_CREATED")) }
 run("ObjectiveService_GetObjectiveElicitation") { client.objectives.retrieve_elicitation("sample", workspace_id: "sample", elicitation_id: "sample") }
 run("ObjectiveService_RespondToObjectiveElicitation") { client.objectives.respond_to_elicitation("sample", workspace_id: "sample", elicitation_id: "sample", action: "ELICITATION_ACTION_ACCEPT", content: {}) }
-run("ObjectiveService_ListObjectiveEvents") { check_page(client.objectives.list_events("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample")) }
+run("ObjectiveService_ListObjectiveEvents") { check_page(client.objectives.list_events("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample", judgement_feedback_id: "sample")) }
 run("ObjectiveEventStreamsService_StreamObjectiveEvents") { check_stream(client.objectives.stream_events("sample", workspace_id: "sample", include_deltas: true)) }
 run("ObjectiveService_ListObjectiveFeedback") { check_page(client.objectives.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", labels: "sample")) }
 run("ObjectiveService_CreateObjectiveFeedback") { client.objectives.create_feedback("sample", workspace_id: "sample", metadata: {}, data: {}) }

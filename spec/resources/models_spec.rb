@@ -26,7 +26,7 @@ RSpec.describe "client.models" do
   describe "#list" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("ModelService_ListModels") do
-        result = client.models.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)
+        result = client.models.list(workspace_id: "sample", limit: 1, cursor: "sample", prefix: "sample", query: "sample", type: "TYPE_LLM", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)
         items = result.to_a
         expect(items.length).to eq(2)
       end
@@ -37,7 +37,7 @@ RSpec.describe "client.models" do
         stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/models")
           .with(query: hash_including({}))
           .to_return(status: 200, body: "{\"items\":[{\"basePricing\":{\"cachedInputPricePerMillionTokens\":\"sample\",\"inputPricePerMillionTokens\":\"sample\",\"outputPricePerMillionTokens\":\"sample\"},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"provenance\":\"PROVENANCE_SYNCED_FROM_PROVIDER\",\"spec\":{\"capabilities\":[{\"temperature\":{},\"type\":\"temperature\"}],\"family\":\"sample\",\"inputPricePerMillionTokens\":\"sample\",\"maxInputTokens\":1,\"maxOutputTokens\":1,\"outputPricePerMillionTokens\":\"sample\",\"provider\":\"sample\",\"providerModelId\":\"sample\"},\"state\":\"STATE_ENABLED\"}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
-        client.models.list(limit: 1, cursor: "sample", prefix: "sample", query: "sample", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)
+        client.models.list(limit: 1, cursor: "sample", prefix: "sample", query: "sample", type: "TYPE_LLM", state: "STATE_ENABLED", ai_provider_key_id: "sample", is_assigned: true, labels: "sample", sort_order: "sample", include_info: true)
         expect(stub).to have_been_requested
       end
     end

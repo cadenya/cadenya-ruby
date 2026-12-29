@@ -7,7 +7,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/workspaces/sample/agents/sample/feedback?limit=1&cursor=sample&query=sample&sentiment=FEEDBACK_SENTIMENT_POSITIVE&agentVariationId=sample&createdAfter=2026-01-01T00:00:00Z&createdBefore=2026-01-01T00:00:00Z&labels=sample&includeInfo=true
+    uri: https://api.test.example/v1/workspaces/sample/agents/sample/feedback?limit=1&cursor=sample&query=sample&sentiment=FEEDBACK_SENTIMENT_POSITIVE&agentVariationId=sample&createdAfter=2026-01-01T00:00:00Z&createdBefore=2026-01-01T00:00:00Z&labels=sample&submittedByType=PROFILE_TYPE_USER&judgeId=sample&reviewableOnly=true&includeInfo=true
   response:
     body:
       encoding: UTF-8
@@ -26,7 +26,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/workspaces/sample/agents/sample/feedback?limit=1&cursor=cursor_page_2&query=sample&sentiment=FEEDBACK_SENTIMENT_POSITIVE&agentVariationId=sample&createdAfter=2026-01-01T00:00:00Z&createdBefore=2026-01-01T00:00:00Z&labels=sample&includeInfo=true
+    uri: https://api.test.example/v1/workspaces/sample/agents/sample/feedback?limit=1&cursor=cursor_page_2&query=sample&sentiment=FEEDBACK_SENTIMENT_POSITIVE&agentVariationId=sample&createdAfter=2026-01-01T00:00:00Z&createdBefore=2026-01-01T00:00:00Z&labels=sample&submittedByType=PROFILE_TYPE_USER&judgeId=sample&reviewableOnly=true&includeInfo=true
   response:
     body:
       encoding: UTF-8

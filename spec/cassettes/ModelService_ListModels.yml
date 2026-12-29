@@ -7,7 +7,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/workspaces/sample/models?limit=1&cursor=sample&prefix=sample&query=sample&state=STATE_ENABLED&aiProviderKeyId=sample&isAssigned=true&labels=sample&sortOrder=sample&includeInfo=true
+    uri: https://api.test.example/v1/workspaces/sample/models?limit=1&cursor=sample&prefix=sample&query=sample&type=TYPE_LLM&state=STATE_ENABLED&aiProviderKeyId=sample&isAssigned=true&labels=sample&sortOrder=sample&includeInfo=true
   response:
     body:
       encoding: UTF-8
@@ -26,7 +26,7 @@ http_interactions:
       string: ''
     headers: {}
     method: get
-    uri: https://api.test.example/v1/workspaces/sample/models?limit=1&cursor=cursor_page_2&prefix=sample&query=sample&state=STATE_ENABLED&aiProviderKeyId=sample&isAssigned=true&labels=sample&sortOrder=sample&includeInfo=true
+    uri: https://api.test.example/v1/workspaces/sample/models?limit=1&cursor=cursor_page_2&prefix=sample&query=sample&type=TYPE_LLM&state=STATE_ENABLED&aiProviderKeyId=sample&isAssigned=true&labels=sample&sortOrder=sample&includeInfo=true
   response:
     body:
       encoding: UTF-8

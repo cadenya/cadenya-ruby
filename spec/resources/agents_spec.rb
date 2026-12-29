@@ -46,7 +46,7 @@ RSpec.describe "client.agents" do
   describe "#list_feedback" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("AgentService_ListAgentFeedback") do
-        result = client.agents.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", include_info: true)
+        result = client.agents.list_feedback("sample", workspace_id: "sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", submitted_by_type: "PROFILE_TYPE_USER", judge_id: "sample", reviewable_only: true, include_info: true)
         items = result.to_a
         expect(items.length).to eq(2)
       end
@@ -57,7 +57,7 @@ RSpec.describe "client.agents" do
         stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/agents/sample/feedback")
           .with(query: hash_including({}))
           .to_return(status: 200, body: "{\"items\":[{\"data\":{},\"info\":{\"submittedBy\":{\"metadata\":{\"accountId\":\"sample\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\"},\"spec\":{\"email\":\"sample\",\"name\":\"sample\",\"type\":\"PROFILE_TYPE_USER\"}}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"profileId\":\"sample\",\"workspaceId\":\"sample\"}}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
-        client.agents.list_feedback("sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", include_info: true)
+        client.agents.list_feedback("sample", limit: 1, cursor: "sample", query: "sample", sentiment: "FEEDBACK_SENTIMENT_POSITIVE", agent_variation_id: "sample", created_after: "2026-01-01T00:00:00Z", created_before: "2026-01-01T00:00:00Z", labels: "sample", submitted_by_type: "PROFILE_TYPE_USER", judge_id: "sample", reviewable_only: true, include_info: true)
         expect(stub).to have_been_requested
       end
     end

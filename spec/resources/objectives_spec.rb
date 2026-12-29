@@ -158,7 +158,7 @@ RSpec.describe "client.objectives" do
   describe "#list_events" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("ObjectiveService_ListObjectiveEvents") do
-        result = client.objectives.list_events("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample")
+        result = client.objectives.list_events("sample", workspace_id: "sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample", judgement_feedback_id: "sample")
         items = result.to_a
         expect(items.length).to eq(2)
       end
@@ -169,7 +169,7 @@ RSpec.describe "client.objectives" do
         stub = stub_request(:get, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/objectives/sample/events")
           .with(query: hash_including({}))
           .to_return(status: 200, body: "{\"items\":[{\"contextWindowId\":\"sample\",\"data\":{\"type\":\"userMessage\",\"userMessage\":{\"content\":\"sample\"}},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"profileId\":\"sample\",\"workspaceId\":\"sample\"}}],\"pagination\":{\"nextCursor\":\"\"}}", headers: { "Content-Type" => "application/json" })
-        client.objectives.list_events("sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample")
+        client.objectives.list_events("sample", limit: 1, cursor: "sample", sort_order: "sample", include_info: true, window_id: "sample", since_event_id: "sample", labels: "sample", judgement_feedback_id: "sample")
         expect(stub).to have_been_requested
       end
     end
