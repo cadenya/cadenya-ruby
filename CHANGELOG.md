@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.0](https://github.com/cadenya/cadenya-ruby/compare/v1.17.0...v1.18.0) (2026-12-29)
+
+
+### Features
+
+* add agent judges, feedback filters, objective idle timeouts and model types ([#109](https://github.com/cadenya/cadenya-ruby/issues/109)) ([6877cc7](https://github.com/cadenya/cadenya-ruby/commit/6877cc7bb2fd6af7f0595bd59c121c776a5f3b1b))
+
 ## [1.17.0](https://github.com/cadenya/cadenya-ruby/compare/v1.16.0...v1.17.0) (2026-12-27)
 
 
