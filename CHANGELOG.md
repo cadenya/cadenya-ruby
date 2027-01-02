@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.0](https://github.com/cadenya/cadenya-ruby/compare/v1.18.0...v1.19.0) (2027-01-02)
+
+
+### Features
+
+* support shared agent memory layers and objective attachments ([#111](https://github.com/cadenya/cadenya-ruby/issues/111)) ([18f55ad](https://github.com/cadenya/cadenya-ruby/commit/18f55ad4e4ddbe66d6e441a5761a29849ce66d99))
+
 ## [1.18.0](https://github.com/cadenya/cadenya-ruby/compare/v1.17.0...v1.18.0) (2026-12-29)
 
 
