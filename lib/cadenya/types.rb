@@ -480,6 +480,37 @@ module Cadenya
       end
     end
 
+    AddAgentMemoryLayerAssignmentRequestAccess = ["ACCESS_UNSPECIFIED", "ACCESS_READ_ONLY", "ACCESS_READ_WRITE"].freeze
+
+    class AddAgentMemoryLayerAssignmentRequest
+      attr_reader :workspace_id, :agent_id, :memory_layer_id, :access
+
+      def initialize(workspace_id: nil, agent_id: nil, memory_layer_id: nil, access: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @memory_layer_id = memory_layer_id
+        @access = access
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          memory_layer_id: data["memoryLayerId"],
+          access: data["access"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          memory_layer_id: Util.plain(@memory_layer_id),
+          access: Util.plain(@access),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     def self.decode_AddAgentVariationAssignmentRequest(data)
       return nil if data.nil? || data["type"].to_s.empty?
       case data["type"]
@@ -588,15 +619,17 @@ module Cadenya
     end
 
     class AgentInfo
-      attr_reader :variation_count, :created_by
+      attr_reader :memory_layer_assignment_metadata, :variation_count, :created_by
 
-      def initialize(variation_count: nil, created_by: nil)
+      def initialize(memory_layer_assignment_metadata: nil, variation_count: nil, created_by: nil)
+        @memory_layer_assignment_metadata = memory_layer_assignment_metadata
         @variation_count = variation_count
         @created_by = created_by
       end
 
       def self.from_json(data)
         new(
+          memory_layer_assignment_metadata: data["memoryLayerAssignmentMetadata"].nil? ? nil : (data["memoryLayerAssignmentMetadata"]).transform_values { |v| Types::BareMetadata.from_json(v) },
           variation_count: data["variationCount"],
           created_by: data["createdBy"].nil? ? nil : Types::Profile.from_json(data["createdBy"]),
         )
@@ -604,6 +637,7 @@ module Cadenya
 
       def to_h
         {
+          memory_layer_assignment_metadata: Util.plain(@memory_layer_assignment_metadata),
           variation_count: Util.plain(@variation_count),
           created_by: Util.plain(@created_by),
         }.reject { |_k, v| v.nil? }
@@ -766,6 +800,31 @@ module Cadenya
           type: Util.plain(@type),
           sampling_percentage: Util.plain(@sampling_percentage),
           max_judgements_per_objective: Util.plain(@max_judgements_per_objective),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    AgentMemoryLayerAssignmentAccess = ["ACCESS_UNSPECIFIED", "ACCESS_READ_ONLY", "ACCESS_READ_WRITE"].freeze
+
+    class AgentMemoryLayerAssignment
+      attr_reader :memory_layer_id, :access
+
+      def initialize(memory_layer_id: nil, access: nil)
+        @memory_layer_id = memory_layer_id
+        @access = access
+      end
+
+      def self.from_json(data)
+        new(
+          memory_layer_id: data["memoryLayerId"],
+          access: data["access"],
+        )
+      end
+
+      def to_h
+        {
+          memory_layer_id: Util.plain(@memory_layer_id),
+          access: Util.plain(@access),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -1199,9 +1258,10 @@ module Cadenya
     AgentSpecVariationSelectionMode = ["VARIATION_SELECTION_MODE_UNSPECIFIED", "VARIATION_SELECTION_MODE_RANDOM", "VARIATION_SELECTION_MODE_WEIGHTED"].freeze
 
     class AgentSpec
-      attr_reader :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories, :telemetry, :objective_idle_timeout
+      attr_reader :memory_layer_assignments, :description, :webhook_events_url, :variation_selection_mode, :system_prompt_data_schema, :output_definition, :enable_episodic_memory, :episodic_memory_ttl, :always_include_subject_memories, :telemetry, :objective_idle_timeout
 
-      def initialize(description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil, telemetry: nil, objective_idle_timeout: nil)
+      def initialize(memory_layer_assignments: nil, description: nil, webhook_events_url: nil, variation_selection_mode: nil, system_prompt_data_schema: nil, output_definition: nil, enable_episodic_memory: nil, episodic_memory_ttl: nil, always_include_subject_memories: nil, telemetry: nil, objective_idle_timeout: nil)
+        @memory_layer_assignments = memory_layer_assignments
         @description = description
         @webhook_events_url = webhook_events_url
         @variation_selection_mode = variation_selection_mode
@@ -1216,6 +1276,7 @@ module Cadenya
 
       def self.from_json(data)
         new(
+          memory_layer_assignments: data["memoryLayerAssignments"].nil? ? nil : (data["memoryLayerAssignments"]).map { |item| Types::AgentMemoryLayerAssignment.from_json(item) },
           description: data["description"],
           webhook_events_url: data["webhookEventsUrl"],
           variation_selection_mode: data["variationSelectionMode"],
@@ -1231,6 +1292,7 @@ module Cadenya
 
       def to_h
         {
+          memory_layer_assignments: Util.plain(@memory_layer_assignments),
           description: Util.plain(@description),
           webhook_events_url: Util.plain(@webhook_events_url),
           variation_selection_mode: Util.plain(@variation_selection_mode),
@@ -1799,6 +1861,52 @@ module Cadenya
       end
     end
 
+    class AttachmentInput
+      attr_reader :upload_id
+
+      def initialize(upload_id: nil)
+        @upload_id = upload_id
+      end
+
+      def self.from_json(data)
+        new(
+          upload_id: data["uploadId"],
+        )
+      end
+
+      def to_h
+        {
+          upload_id: Util.plain(@upload_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class AttachmentUsage
+      attr_reader :count, :reported_tokens, :text_token_count
+
+      def initialize(count: nil, reported_tokens: nil, text_token_count: nil)
+        @count = count
+        @reported_tokens = reported_tokens
+        @text_token_count = text_token_count
+      end
+
+      def self.from_json(data)
+        new(
+          count: data["count"],
+          reported_tokens: data["reportedTokens"],
+          text_token_count: data["textTokenCount"],
+        )
+      end
+
+      def to_h
+        {
+          count: Util.plain(@count),
+          reported_tokens: Util.plain(@reported_tokens),
+          text_token_count: Util.plain(@text_token_count),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     AutoModeConfigPassingMode = ["PASSING_MODE_UNSPECIFIED", "PASSING_MODE_ALL", "PASSING_MODE_NONE", "PASSING_MODE_MOST"].freeze
 
     class AutoModeConfig
@@ -1942,6 +2050,26 @@ module Cadenya
 
       def to_h
         {}
+      end
+    end
+
+    class Capability_FileInput
+      attr_reader :media_types
+
+      def initialize(media_types: nil)
+        @media_types = media_types
+      end
+
+      def self.from_json(data)
+        new(
+          media_types: data["mediaTypes"],
+        )
+      end
+
+      def to_h
+        {
+          media_types: Util.plain(@media_types),
+        }.reject { |_k, v| v.nil? }
       end
     end
 
@@ -2356,13 +2484,14 @@ module Cadenya
     end
 
     class ContinueObjectiveRequest
-      attr_reader :workspace_id, :objective_id, :message, :enqueue
+      attr_reader :workspace_id, :objective_id, :message, :enqueue, :attachments
 
-      def initialize(workspace_id: nil, objective_id: nil, message: nil, enqueue: nil)
+      def initialize(workspace_id: nil, objective_id: nil, message: nil, enqueue: nil, attachments: nil)
         @workspace_id = workspace_id
         @objective_id = objective_id
         @message = message
         @enqueue = enqueue
+        @attachments = attachments
       end
 
       def self.from_json(data)
@@ -2371,6 +2500,7 @@ module Cadenya
           objective_id: data["objectiveId"],
           message: data["message"],
           enqueue: data["enqueue"],
+          attachments: data["attachments"].nil? ? nil : (data["attachments"]).map { |item| Types::AttachmentInput.from_json(item) },
         )
       end
 
@@ -2380,6 +2510,7 @@ module Cadenya
           objective_id: Util.plain(@objective_id),
           message: Util.plain(@message),
           enqueue: Util.plain(@enqueue),
+          attachments: Util.plain(@attachments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -2648,9 +2779,9 @@ module Cadenya
     CreateAndStreamObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateAndStreamObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context, :include_deltas
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context, :attachments, :include_deltas
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, include_deltas: nil)
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil, include_deltas: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2668,6 +2799,7 @@ module Cadenya
         @system_prompt = system_prompt
         @sub_agent_inheritance = sub_agent_inheritance
         @tracing_context = tracing_context
+        @attachments = attachments
         @include_deltas = include_deltas
       end
 
@@ -2690,6 +2822,7 @@ module Cadenya
           system_prompt: data["systemPrompt"],
           sub_agent_inheritance: data["subAgentInheritance"],
           tracing_context: data["tracingContext"].nil? ? nil : Types::TracingContext.from_json(data["tracingContext"]),
+          attachments: data["attachments"].nil? ? nil : (data["attachments"]).map { |item| Types::AttachmentInput.from_json(item) },
           include_deltas: data["includeDeltas"],
         )
       end
@@ -2713,6 +2846,7 @@ module Cadenya
           system_prompt: Util.plain(@system_prompt),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
           tracing_context: Util.plain(@tracing_context),
+          attachments: Util.plain(@attachments),
           include_deltas: Util.plain(@include_deltas),
         }.reject { |_k, v| v.nil? }
       end
@@ -2875,9 +3009,9 @@ module Cadenya
     CreateObjectiveRequestSubAgentInheritance = ["SUB_AGENT_INHERITANCE_NONE", "SUB_AGENT_INHERITANCE_DIRECT", "SUB_AGENT_INHERITANCE_ALL"].freeze
 
     class CreateObjectiveRequest
-      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context
+      attr_reader :workspace_id, :agent_id, :variation_id, :metadata, :system_prompt_data, :first_user_message, :secrets, :memory_cascade, :first_user_message_data, :episodic_memory, :tenant, :subject, :pinned_parameters, :client_tools, :system_prompt, :sub_agent_inheritance, :tracing_context, :attachments
 
-      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil)
+      def initialize(workspace_id: nil, agent_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil)
         @workspace_id = workspace_id
         @agent_id = agent_id
         @variation_id = variation_id
@@ -2895,6 +3029,7 @@ module Cadenya
         @system_prompt = system_prompt
         @sub_agent_inheritance = sub_agent_inheritance
         @tracing_context = tracing_context
+        @attachments = attachments
       end
 
       def self.from_json(data)
@@ -2916,6 +3051,7 @@ module Cadenya
           system_prompt: data["systemPrompt"],
           sub_agent_inheritance: data["subAgentInheritance"],
           tracing_context: data["tracingContext"].nil? ? nil : Types::TracingContext.from_json(data["tracingContext"]),
+          attachments: data["attachments"].nil? ? nil : (data["attachments"]).map { |item| Types::AttachmentInput.from_json(item) },
         )
       end
 
@@ -2938,6 +3074,7 @@ module Cadenya
           system_prompt: Util.plain(@system_prompt),
           sub_agent_inheritance: Util.plain(@sub_agent_inheritance),
           tracing_context: Util.plain(@tracing_context),
+          attachments: Util.plain(@attachments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -3828,6 +3965,32 @@ module Cadenya
       def to_h
         {
           diagnostics: Util.plain(@diagnostics),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class GetObjectiveEventAttachmentResponse
+      attr_reader :attachment, :download_url, :expires_at
+
+      def initialize(attachment: nil, download_url: nil, expires_at: nil)
+        @attachment = attachment
+        @download_url = download_url
+        @expires_at = expires_at
+      end
+
+      def self.from_json(data)
+        new(
+          attachment: data["attachment"].nil? ? nil : Types::ObjectiveAttachment.from_json(data["attachment"]),
+          download_url: data["downloadUrl"],
+          expires_at: data["expiresAt"].nil? ? nil : Time.iso8601(data["expiresAt"]),
+        )
+      end
+
+      def to_h
+        {
+          attachment: Util.plain(@attachment),
+          download_url: Util.plain(@download_url),
+          expires_at: Util.plain(@expires_at),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -5073,10 +5236,13 @@ module Cadenya
       end
     end
 
-    class MemoryLayerSpec
-      attr_reader :description, :expires_at, :agent_id, :episodic_key, :tenant_id, :subject_id
+    MemoryLayerSpecScope = ["MEMORY_LAYER_SCOPE_UNSPECIFIED", "MEMORY_LAYER_SCOPE_AGENT", "MEMORY_LAYER_SCOPE_SHARED"].freeze
 
-      def initialize(description: nil, expires_at: nil, agent_id: nil, episodic_key: nil, tenant_id: nil, subject_id: nil)
+    class MemoryLayerSpec
+      attr_reader :scope, :description, :expires_at, :agent_id, :episodic_key, :tenant_id, :subject_id
+
+      def initialize(scope: nil, description: nil, expires_at: nil, agent_id: nil, episodic_key: nil, tenant_id: nil, subject_id: nil)
+        @scope = scope
         @description = description
         @expires_at = expires_at
         @agent_id = agent_id
@@ -5087,6 +5253,7 @@ module Cadenya
 
       def self.from_json(data)
         new(
+          scope: data["scope"],
           description: data["description"],
           expires_at: data["expiresAt"].nil? ? nil : Time.iso8601(data["expiresAt"]),
           agent_id: data["agentId"],
@@ -5098,6 +5265,7 @@ module Cadenya
 
       def to_h
         {
+          scope: Util.plain(@scope),
           description: Util.plain(@description),
           expires_at: Util.plain(@expires_at),
           agent_id: Util.plain(@agent_id),
@@ -5349,6 +5517,8 @@ module Cadenya
         Types::ModelSpec_Capability_MidConversationTools.from_json(data)
       when "structuredOutput"
         Types::ModelSpec_Capability_StructuredOutput.from_json(data)
+      when "fileInput"
+        Types::ModelSpec_Capability_FileInput.from_json(data)
       else
         raise ArgumentError, "ModelSpec_Capability: unknown type #{data["type"].inspect}"
       end
@@ -5469,6 +5639,38 @@ module Cadenya
           spawning_skill_id: Util.plain(@spawning_skill_id),
           parent_tool_call_id: Util.plain(@parent_tool_call_id),
           tracing_context: Util.plain(@tracing_context),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class ObjectiveAttachment
+      attr_reader :id, :upload_id, :filename, :content_type, :size_bytes
+
+      def initialize(id: nil, upload_id: nil, filename: nil, content_type: nil, size_bytes: nil)
+        @id = id
+        @upload_id = upload_id
+        @filename = filename
+        @content_type = content_type
+        @size_bytes = size_bytes
+      end
+
+      def self.from_json(data)
+        new(
+          id: data["id"],
+          upload_id: data["uploadId"],
+          filename: data["filename"],
+          content_type: data["contentType"],
+          size_bytes: data["sizeBytes"],
+        )
+      end
+
+      def to_h
+        {
+          id: Util.plain(@id),
+          upload_id: Util.plain(@upload_id),
+          filename: Util.plain(@filename),
+          content_type: Util.plain(@content_type),
+          size_bytes: Util.plain(@size_bytes),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -5601,12 +5803,13 @@ module Cadenya
     end
 
     class ObjectiveDiagnostics
-      attr_reader :context_lengths, :input_tokens, :cached_input_tokens
+      attr_reader :context_lengths, :input_tokens, :cached_input_tokens, :attachment_usage
 
-      def initialize(context_lengths: nil, input_tokens: nil, cached_input_tokens: nil)
+      def initialize(context_lengths: nil, input_tokens: nil, cached_input_tokens: nil, attachment_usage: nil)
         @context_lengths = context_lengths
         @input_tokens = input_tokens
         @cached_input_tokens = cached_input_tokens
+        @attachment_usage = attachment_usage
       end
 
       def self.from_json(data)
@@ -5614,6 +5817,7 @@ module Cadenya
           context_lengths: data["contextLengths"].nil? ? nil : Types::ContextLengths.from_json(data["contextLengths"]),
           input_tokens: data["inputTokens"],
           cached_input_tokens: data["cachedInputTokens"],
+          attachment_usage: data["attachmentUsage"].nil? ? nil : Types::AttachmentUsage.from_json(data["attachmentUsage"]),
         )
       end
 
@@ -5622,6 +5826,7 @@ module Cadenya
           context_lengths: Util.plain(@context_lengths),
           input_tokens: Util.plain(@input_tokens),
           cached_input_tokens: Util.plain(@cached_input_tokens),
+          attachment_usage: Util.plain(@attachment_usage),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -6963,21 +7168,24 @@ module Cadenya
     end
 
     class QueuedUserMessage
-      attr_reader :content
+      attr_reader :content, :attachments
 
-      def initialize(content: nil)
+      def initialize(content: nil, attachments: nil)
         @content = content
+        @attachments = attachments
       end
 
       def self.from_json(data)
         new(
           content: data["content"],
+          attachments: data["attachments"].nil? ? nil : (data["attachments"]).map { |item| Types::ObjectiveAttachment.from_json(item) },
         )
       end
 
       def to_h
         {
           content: Util.plain(@content),
+          attachments: Util.plain(@attachments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -7096,6 +7304,32 @@ module Cadenya
         {
           id: Util.plain(@id),
           workspace_id: Util.plain(@workspace_id),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
+    class RemoveAgentMemoryLayerAssignmentRequest
+      attr_reader :workspace_id, :agent_id, :memory_layer_id
+
+      def initialize(workspace_id: nil, agent_id: nil, memory_layer_id: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @memory_layer_id = memory_layer_id
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          memory_layer_id: data["memoryLayerId"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          memory_layer_id: Util.plain(@memory_layer_id),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -10574,6 +10808,37 @@ module Cadenya
       end
     end
 
+    UpdateAgentMemoryLayerAssignmentRequestAccess = ["ACCESS_UNSPECIFIED", "ACCESS_READ_ONLY", "ACCESS_READ_WRITE"].freeze
+
+    class UpdateAgentMemoryLayerAssignmentRequest
+      attr_reader :workspace_id, :agent_id, :memory_layer_id, :access
+
+      def initialize(workspace_id: nil, agent_id: nil, memory_layer_id: nil, access: nil)
+        @workspace_id = workspace_id
+        @agent_id = agent_id
+        @memory_layer_id = memory_layer_id
+        @access = access
+      end
+
+      def self.from_json(data)
+        new(
+          workspace_id: data["workspaceId"],
+          agent_id: data["agentId"],
+          memory_layer_id: data["memoryLayerId"],
+          access: data["access"],
+        )
+      end
+
+      def to_h
+        {
+          workspace_id: Util.plain(@workspace_id),
+          agent_id: Util.plain(@agent_id),
+          memory_layer_id: Util.plain(@memory_layer_id),
+          access: Util.plain(@access),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class UpdateAgentPoolRequest
       attr_reader :workspace_id, :id, :metadata, :spec, :update_mask
 
@@ -10781,15 +11046,16 @@ module Cadenya
     end
 
     class UpdateMemoryEntryRequest
-      attr_reader :workspace_id, :memory_layer_id, :id, :metadata, :spec, :update_mask
+      attr_reader :workspace_id, :memory_layer_id, :id, :metadata, :spec, :update_mask, :expected_revision
 
-      def initialize(workspace_id: nil, memory_layer_id: nil, id: nil, metadata: nil, spec: nil, update_mask: nil)
+      def initialize(workspace_id: nil, memory_layer_id: nil, id: nil, metadata: nil, spec: nil, update_mask: nil, expected_revision: nil)
         @workspace_id = workspace_id
         @memory_layer_id = memory_layer_id
         @id = id
         @metadata = metadata
         @spec = spec
         @update_mask = update_mask
+        @expected_revision = expected_revision
       end
 
       def self.from_json(data)
@@ -10800,6 +11066,7 @@ module Cadenya
           metadata: data["metadata"].nil? ? nil : Types::UpdateResourceMetadata.from_json(data["metadata"]),
           spec: data["spec"].nil? ? nil : Types::MemoryEntryUpdateSpec.from_json(data["spec"]),
           update_mask: data["updateMask"],
+          expected_revision: data["expectedRevision"],
         )
       end
 
@@ -10811,6 +11078,7 @@ module Cadenya
           metadata: Util.plain(@metadata),
           spec: Util.plain(@spec),
           update_mask: Util.plain(@update_mask),
+          expected_revision: Util.plain(@expected_revision),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -11266,21 +11534,24 @@ module Cadenya
     end
 
     class UserMessage
-      attr_reader :content
+      attr_reader :content, :attachments
 
-      def initialize(content: nil)
+      def initialize(content: nil, attachments: nil)
         @content = content
+        @attachments = attachments
       end
 
       def self.from_json(data)
         new(
           content: data["content"],
+          attachments: data["attachments"].nil? ? nil : (data["attachments"]).map { |item| Types::ObjectiveAttachment.from_json(item) },
         )
       end
 
       def to_h
         {
           content: Util.plain(@content),
+          attachments: Util.plain(@attachments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -11537,6 +11808,35 @@ module Cadenya
       end
     end
 
+    class WidgetAttachmentsSpec
+      attr_reader :max_files_per_message, :max_file_size_bytes, :max_context_size_bytes, :media_types
+
+      def initialize(max_files_per_message: nil, max_file_size_bytes: nil, max_context_size_bytes: nil, media_types: nil)
+        @max_files_per_message = max_files_per_message
+        @max_file_size_bytes = max_file_size_bytes
+        @max_context_size_bytes = max_context_size_bytes
+        @media_types = media_types
+      end
+
+      def self.from_json(data)
+        new(
+          max_files_per_message: data["maxFilesPerMessage"],
+          max_file_size_bytes: data["maxFileSizeBytes"],
+          max_context_size_bytes: data["maxContextSizeBytes"],
+          media_types: data["mediaTypes"],
+        )
+      end
+
+      def to_h
+        {
+          max_files_per_message: Util.plain(@max_files_per_message),
+          max_file_size_bytes: Util.plain(@max_file_size_bytes),
+          max_context_size_bytes: Util.plain(@max_context_size_bytes),
+          media_types: Util.plain(@media_types),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class WidgetInfo
       attr_reader :dns_label, :host, :agent, :created_by
 
@@ -11745,12 +12045,13 @@ module Cadenya
     end
 
     class WidgetSpec
-      attr_reader :agent_id, :variation_id, :origin_allowlist
+      attr_reader :agent_id, :variation_id, :origin_allowlist, :attachments
 
-      def initialize(agent_id: nil, variation_id: nil, origin_allowlist: nil)
+      def initialize(agent_id: nil, variation_id: nil, origin_allowlist: nil, attachments: nil)
         @agent_id = agent_id
         @variation_id = variation_id
         @origin_allowlist = origin_allowlist
+        @attachments = attachments
       end
 
       def self.from_json(data)
@@ -11758,6 +12059,7 @@ module Cadenya
           agent_id: data["agentId"],
           variation_id: data["variationId"],
           origin_allowlist: data["originAllowlist"],
+          attachments: data["attachments"].nil? ? nil : Types::WidgetAttachmentsSpec.from_json(data["attachments"]),
         )
       end
 
@@ -11766,6 +12068,7 @@ module Cadenya
           agent_id: Util.plain(@agent_id),
           variation_id: Util.plain(@variation_id),
           origin_allowlist: Util.plain(@origin_allowlist),
+          attachments: Util.plain(@attachments),
         }.reject { |_k, v| v.nil? }
       end
     end
@@ -14876,6 +15179,29 @@ module Cadenya
       end
     end
 
+    class ModelSpec_Capability_FileInput
+      attr_reader :type, :file_input
+
+      def initialize(type: nil, file_input: nil)
+        @type = type
+        @file_input = file_input
+      end
+
+      def self.from_json(data)
+        new(
+          type: data["type"],
+          file_input: data["fileInput"].nil? ? nil : Types::Capability_FileInput.from_json(data["fileInput"]),
+        )
+      end
+
+      def to_h
+        {
+          type: Util.plain(@type),
+          file_input: Util.plain(@file_input),
+        }.reject { |_k, v| v.nil? }
+      end
+    end
+
     class CreateAndStreamObjectiveResponse_Objective
       attr_reader :type, :objective
 
@@ -15360,6 +15686,12 @@ module Cadenya
 
     AgentServiceListAgentWebhookDeliveriesEventType = ["OBJECTIVE_EVENT_TYPE_UNSPECIFIED", "OBJECTIVE_EVENT_TYPE_USER_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVAL_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_APPROVED", "OBJECTIVE_EVENT_TYPE_TOOL_DENIED", "OBJECTIVE_EVENT_TYPE_TOOL_CALLED", "OBJECTIVE_EVENT_TYPE_ERROR", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE", "OBJECTIVE_EVENT_TYPE_TOOL_RESULT", "OBJECTIVE_EVENT_TYPE_TOOL_ERROR", "OBJECTIVE_EVENT_TYPE_CONTEXT_WINDOW_COMPACTED", "OBJECTIVE_EVENT_TYPE_MEMORY_READ", "OBJECTIVE_EVENT_TYPE_CANCELLED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_SPAWNED", "OBJECTIVE_EVENT_TYPE_SUB_AGENT_UPDATED", "OBJECTIVE_EVENT_TYPE_FINALIZED", "OBJECTIVE_EVENT_TYPE_NOTICE", "OBJECTIVE_EVENT_TYPE_TIMED_OUT", "OBJECTIVE_EVENT_TYPE_REASONING", "OBJECTIVE_EVENT_TYPE_STATE_CHANGED", "OBJECTIVE_EVENT_TYPE_HEARTBEAT", "OBJECTIVE_EVENT_TYPE_INTERRUPTED", "OBJECTIVE_EVENT_TYPE_ASSISTANT_MESSAGE_DELTA", "OBJECTIVE_EVENT_TYPE_REASONING_DELTA", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_REQUESTED", "OBJECTIVE_EVENT_TYPE_TOOL_ELICITATION_RESPONDED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_STARTED", "OBJECTIVE_EVENT_TYPE_TOOL_TASK_FINISHED", "OBJECTIVE_EVENT_TYPE_SKILL_INVOKED", "OBJECTIVE_EVENT_TYPE_FEEDBACK_SUBMITTED"].freeze
 
+    AddAgentMemoryLayerAssignmentRequestAccess2 = ["ACCESS_UNSPECIFIED", "ACCESS_READ_ONLY", "ACCESS_READ_WRITE"].freeze
+
+    UpdateAgentMemoryLayerAssignmentRequestAccess2 = ["ACCESS_UNSPECIFIED", "ACCESS_READ_ONLY", "ACCESS_READ_WRITE"].freeze
+
+    MemoryServiceListMemoryLayersScope = ["MEMORY_LAYER_SCOPE_UNSPECIFIED", "MEMORY_LAYER_SCOPE_AGENT", "MEMORY_LAYER_SCOPE_SHARED"].freeze
+
     ModelServiceListModelsType = ["TYPE_UNSPECIFIED", "TYPE_LLM", "TYPE_DECISION"].freeze
 
     ModelServiceListModelsState = ["STATE_UNSPECIFIED", "STATE_ENABLED", "STATE_DISABLED"].freeze
@@ -15606,7 +15938,7 @@ module Cadenya
       "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
     }.freeze
 
-    DROP_AGENT_INFO = ["variationCount", "variation_count"].freeze
+    DROP_AGENT_INFO = ["memoryLayerAssignmentMetadata", "memory_layer_assignment_metadata", "variationCount", "variation_count"].freeze
 
     def self.encode_AgentInfo(data)
       encode_fields(ENCODE_AGENT_INFO, data, drop: DROP_AGENT_INFO)
@@ -15677,6 +16009,16 @@ module Cadenya
 
     def self.encode_AgentJudgeTrigger(data)
       encode_fields(ENCODE_AGENT_JUDGE_TRIGGER, data)
+    end
+
+    ENCODE_AGENT_MEMORY_LAYER_ASSIGNMENT = {
+      "memory_layer_id" => ["memoryLayerId", nil],
+      "memoryLayerId" => ["memoryLayerId", nil],
+      "access" => ["access", nil],
+    }.freeze
+
+    def self.encode_AgentMemoryLayerAssignment(data)
+      encode_fields(ENCODE_AGENT_MEMORY_LAYER_ASSIGNMENT, data)
     end
 
     ENCODE_AGENT_POOL = {
@@ -15829,6 +16171,8 @@ module Cadenya
     end
 
     ENCODE_AGENT_SPEC = {
+      "memory_layer_assignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AgentMemoryLayerAssignment(_v) }).call(_i) } : _v }],
+      "memoryLayerAssignments" => ["memoryLayerAssignments", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AgentMemoryLayerAssignment(_v) }).call(_i) } : _v }],
       "description" => ["description", nil],
       "webhook_events_url" => ["webhookEventsUrl", nil],
       "webhookEventsUrl" => ["webhookEventsUrl", nil],
@@ -15970,6 +16314,15 @@ module Cadenya
       encode_fields(ENCODE_AGENT_VARIATION_SPEC_PROGRESSIVE_DISCOVERY, data)
     end
 
+    ENCODE_ATTACHMENT_INPUT = {
+      "upload_id" => ["uploadId", nil],
+      "uploadId" => ["uploadId", nil],
+    }.freeze
+
+    def self.encode_AttachmentInput(data)
+      encode_fields(ENCODE_ATTACHMENT_INPUT, data)
+    end
+
     ENCODE_AUTO_MODE_CONFIG = {
       "questions" => ["questions", ->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { encode_AutoModeQuestion(_v) }).call(_i) } : _v }],
       "passing_mode" => ["passingMode", nil],
@@ -16006,6 +16359,15 @@ module Cadenya
 
     def self.encode_BedrockConfig(data)
       encode_fields(ENCODE_BEDROCK_CONFIG, data)
+    end
+
+    ENCODE_CAPABILITY_FILE_INPUT = {
+      "media_types" => ["mediaTypes", nil],
+      "mediaTypes" => ["mediaTypes", nil],
+    }.freeze
+
+    def self.encode_Capability_FileInput(data)
+      encode_fields(ENCODE_CAPABILITY_FILE_INPUT, data)
     end
 
     ENCODE_CAPABILITY_REASONING = {
@@ -16327,6 +16689,7 @@ module Cadenya
     end
 
     ENCODE_MEMORY_LAYER_SPEC = {
+      "scope" => ["scope", nil],
       "description" => ["description", nil],
       "agent_id" => ["agentId", nil],
       "agentId" => ["agentId", nil],
@@ -16447,6 +16810,8 @@ module Cadenya
         (->(_v) { encode_ModelSpec_Capability_MidConversationTools(_v) }).call(data)
       when "structuredOutput"
         (->(_v) { encode_ModelSpec_Capability_StructuredOutput(_v) }).call(data)
+      when "fileInput"
+        (->(_v) { encode_ModelSpec_Capability_FileInput(_v) }).call(data)
       else
         data
       end
@@ -17411,6 +17776,21 @@ module Cadenya
       encode_fields(ENCODE_WIDGET, data, drop: DROP_WIDGET)
     end
 
+    ENCODE_WIDGET_ATTACHMENTS_SPEC = {
+      "max_files_per_message" => ["maxFilesPerMessage", nil],
+      "maxFilesPerMessage" => ["maxFilesPerMessage", nil],
+      "max_file_size_bytes" => ["maxFileSizeBytes", nil],
+      "maxFileSizeBytes" => ["maxFileSizeBytes", nil],
+      "max_context_size_bytes" => ["maxContextSizeBytes", nil],
+      "maxContextSizeBytes" => ["maxContextSizeBytes", nil],
+      "media_types" => ["mediaTypes", nil],
+      "mediaTypes" => ["mediaTypes", nil],
+    }.freeze
+
+    def self.encode_WidgetAttachmentsSpec(data)
+      encode_fields(ENCODE_WIDGET_ATTACHMENTS_SPEC, data)
+    end
+
     ENCODE_WIDGET_INFO = {
       "created_by" => ["createdBy", ->(_v) { encode_Profile(_v) }],
       "createdBy" => ["createdBy", ->(_v) { encode_Profile(_v) }],
@@ -17448,6 +17828,7 @@ module Cadenya
       "variationId" => ["variationId", nil],
       "origin_allowlist" => ["originAllowlist", nil],
       "originAllowlist" => ["originAllowlist", nil],
+      "attachments" => ["attachments", ->(_v) { encode_WidgetAttachmentsSpec(_v) }],
     }.freeze
 
     def self.encode_WidgetSpec(data)
@@ -18109,6 +18490,16 @@ module Cadenya
 
     def self.encode_ModelSpec_Capability_StructuredOutput(data)
       encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_STRUCTURED_OUTPUT, data)
+    end
+
+    ENCODE_MODEL_SPEC_CAPABILITY_FILE_INPUT = {
+      "type" => ["type", nil],
+      "file_input" => ["fileInput", ->(_v) { encode_Capability_FileInput(_v) }],
+      "fileInput" => ["fileInput", ->(_v) { encode_Capability_FileInput(_v) }],
+    }.freeze
+
+    def self.encode_ModelSpec_Capability_FileInput(data)
+      encode_fields(ENCODE_MODEL_SPEC_CAPABILITY_FILE_INPUT, data)
     end
 
     ENCODE_REVISION_SNAPSHOT_AGENT = {

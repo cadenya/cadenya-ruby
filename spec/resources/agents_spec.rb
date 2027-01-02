@@ -83,6 +83,60 @@ RSpec.describe "client.agents" do
     end
   end
 
+  describe "#add_memory_layer_assignment" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("AgentMemoryLayerAssignmentService_AddAgentMemoryLayerAssignment") do
+        result = client.agents.add_memory_layer_assignment("sample", workspace_id: "sample", memory_layer_id: "sample", access: "ACCESS_READ_ONLY")
+        expect(result).to be_a(Cadenya::Types::Agent)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/agents/sample:addMemoryLayer")
+          .to_return(status: 200, body: "{\"info\":{\"variationCount\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{},\"state\":\"STATE_DRAFT\"}", headers: { "Content-Type" => "application/json" })
+        client.agents.add_memory_layer_assignment("sample", memory_layer_id: "sample", access: "ACCESS_READ_ONLY")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#remove_memory_layer_assignment" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("AgentMemoryLayerAssignmentService_RemoveAgentMemoryLayerAssignment") do
+        result = client.agents.remove_memory_layer_assignment("sample", workspace_id: "sample", memory_layer_id: "sample")
+        expect(result).to be_a(Cadenya::Types::Agent)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/agents/sample:removeMemoryLayer")
+          .to_return(status: 200, body: "{\"info\":{\"variationCount\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{},\"state\":\"STATE_DRAFT\"}", headers: { "Content-Type" => "application/json" })
+        client.agents.remove_memory_layer_assignment("sample", memory_layer_id: "sample")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
+  describe "#update_memory_layer_assignment" do
+    it "sends the golden request and decodes the response" do
+      VCR.use_cassette("AgentMemoryLayerAssignmentService_UpdateAgentMemoryLayerAssignment") do
+        result = client.agents.update_memory_layer_assignment("sample", workspace_id: "sample", memory_layer_id: "sample", access: "ACCESS_READ_ONLY")
+        expect(result).to be_a(Cadenya::Types::Agent)
+      end
+    end
+
+    context "when workspace_id falls back to the client default" do
+      it "resolves the client-level value" do
+        stub = stub_request(:post, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/agents/sample:updateMemoryLayer")
+          .to_return(status: 200, body: "{\"info\":{\"variationCount\":1},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{},\"state\":\"STATE_DRAFT\"}", headers: { "Content-Type" => "application/json" })
+        client.agents.update_memory_layer_assignment("sample", memory_layer_id: "sample", access: "ACCESS_READ_ONLY")
+        expect(stub).to have_been_requested
+      end
+    end
+  end
+
   describe "#retrieve" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("AgentService_GetAgent") do

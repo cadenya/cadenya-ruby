@@ -13,10 +13,11 @@ module Cadenya
       end
 
       # List memory layers
-      def list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil, request_options: nil)
+      def list(workspace_id: nil, scope: nil, limit: nil, cursor: nil, prefix: nil, query: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/memory_layers"
         _query = {
+          "scope" => scope,
           "limit" => limit,
           "cursor" => cursor,
           "prefix" => prefix,
@@ -33,7 +34,7 @@ module Cadenya
         _items = (_data["items"] || []).map { |item| Types::MemoryLayer.from_json(item) }
         _next_cursor = (((_data)["pagination"] || {}))["nextCursor"].to_s
         Page.new(_items, _next_cursor) do |_c|
-          list(workspace_id: workspace_id, limit: limit, cursor: _c, prefix: prefix, query: query, agent_id: agent_id, episodic_key_prefix: episodic_key_prefix, labels: labels, tenant_id: tenant_id, subject_id: subject_id, sort_order: sort_order, include_info: include_info, request_options: request_options)
+          list(workspace_id: workspace_id, scope: scope, limit: limit, cursor: _c, prefix: prefix, query: query, agent_id: agent_id, episodic_key_prefix: episodic_key_prefix, labels: labels, tenant_id: tenant_id, subject_id: subject_id, sort_order: sort_order, include_info: include_info, request_options: request_options)
         end
       end
 

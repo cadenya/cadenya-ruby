@@ -4,7 +4,7 @@ http_interactions:
   request:
     body:
       encoding: UTF-8
-      string: '{"enqueue":true,"message":"sample"}'
+      string: '{"attachments":[{"uploadId":"sample"}],"enqueue":true,"message":"sample"}'
     headers:
       Content-Type:
       - application/json
