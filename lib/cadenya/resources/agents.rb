@@ -96,6 +96,41 @@ module Cadenya
         end
       end
 
+      # Add a shared memory layer assignment
+      def add_memory_layer_assignment(agent_id, memory_layer_id:, access:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}:addMemoryLayer"
+        _body = {
+          "memoryLayerId" => memory_layer_id,
+          "access" => access,
+        }.reject { |_k, v| v.nil? }
+        _data = @core.request(:post, _path, body: _body, request_options: request_options)
+        Types::Agent.from_json(_data)
+      end
+
+      # Remove a shared memory layer assignment
+      def remove_memory_layer_assignment(agent_id, memory_layer_id:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}:removeMemoryLayer"
+        _body = {
+          "memoryLayerId" => memory_layer_id,
+        }.reject { |_k, v| v.nil? }
+        _data = @core.request(:post, _path, body: _body, request_options: request_options)
+        Types::Agent.from_json(_data)
+      end
+
+      # Update a shared memory layer assignment
+      def update_memory_layer_assignment(agent_id, memory_layer_id:, access:, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/agents/#{Util.path_param('agentId', agent_id)}:updateMemoryLayer"
+        _body = {
+          "memoryLayerId" => memory_layer_id,
+          "access" => access,
+        }.reject { |_k, v| v.nil? }
+        _data = @core.request(:post, _path, body: _body, request_options: request_options)
+        Types::Agent.from_json(_data)
+      end
+
       # Get an agent by ID
       def retrieve(id, workspace_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)

@@ -7,7 +7,7 @@ http_interactions:
       string: ''
     headers: {}
     method: delete
-    uri: https://api.test.example/v1/workspaces/sample/memory_layers/sample/entries/sample
+    uri: https://api.test.example/v1/workspaces/sample/memory_layers/sample/entries/sample?expectedRevision=sample
   response:
     body:
       encoding: UTF-8

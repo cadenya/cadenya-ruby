@@ -38,7 +38,7 @@ module Cadenya
       end
 
       # Create a new objective
-      def create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, request_options: nil)
+      def create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives"
         _body = {
@@ -58,6 +58,7 @@ module Cadenya
           "systemPrompt" => system_prompt,
           "subAgentInheritance" => sub_agent_inheritance,
           "tracingContext" => tracing_context.nil? ? nil : (->(_v) { Types.encode_TracingContext(_v) }).call(tracing_context),
+          "attachments" => attachments.nil? ? nil : (->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { Types.encode_AttachmentInput(_v) }).call(_i) } : _v }).call(attachments),
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types::Objective.from_json(_data)
@@ -155,6 +156,14 @@ module Cadenya
         Page.new(_items, _next_cursor) do |_c|
           list_events(objective_id, workspace_id: workspace_id, limit: limit, cursor: _c, sort_order: sort_order, include_info: include_info, window_id: window_id, since_event_id: since_event_id, labels: labels, judgement_feedback_id: judgement_feedback_id, request_options: request_options)
         end
+      end
+
+      # Get an objective event attachment
+      def retrieve_event_attachment(objective_id, event_id, attachment_id, workspace_id: nil, request_options: nil)
+        workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
+        _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}/events/#{Util.path_param('eventId', event_id)}/attachments/#{Util.path_param('attachmentId', attachment_id)}"
+        _data = @core.request(:get, _path, request_options: request_options)
+        Types::GetObjectiveEventAttachmentResponse.from_json(_data)
       end
 
       # Stream objective events
@@ -347,12 +356,13 @@ module Cadenya
       end
 
       # Continue an objective
-      def continue(objective_id, message:, workspace_id: nil, enqueue: nil, request_options: nil)
+      def continue(objective_id, message:, workspace_id: nil, enqueue: nil, attachments: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives/#{Util.path_param('objectiveId', objective_id)}:continue"
         _body = {
           "message" => message,
           "enqueue" => enqueue,
+          "attachments" => attachments.nil? ? nil : (->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { Types.encode_AttachmentInput(_v) }).call(_i) } : _v }).call(attachments),
         }.reject { |_k, v| v.nil? }
         _data = @core.request(:post, _path, body: _body, request_options: request_options)
         Types.decode_ContinueObjectiveResponse(_data)
@@ -367,7 +377,7 @@ module Cadenya
       end
 
       # Create an objective and stream its events
-      def create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, include_deltas: nil, last_event_id: nil, request_options: nil)
+      def create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil, include_deltas: nil, last_event_id: nil, request_options: nil)
         workspace_id = @core.resolve_default("workspaceId", "CADENYA_WORKSPACE_ID", workspace_id)
         _path = "/v1/workspaces/#{Util.path_param('workspaceId', workspace_id)}/objectives:stream"
         _body = {
@@ -387,6 +397,7 @@ module Cadenya
           "systemPrompt" => system_prompt,
           "subAgentInheritance" => sub_agent_inheritance,
           "tracingContext" => tracing_context.nil? ? nil : (->(_v) { Types.encode_TracingContext(_v) }).call(tracing_context),
+          "attachments" => attachments.nil? ? nil : (->(_v) { _v.is_a?(Array) ? _v.map { |_i| (->(_v) { Types.encode_AttachmentInput(_v) }).call(_i) } : _v }).call(attachments),
           "includeDeltas" => include_deltas,
         }.reject { |_k, v| v.nil? }
         _headers = last_event_id ? { "Last-Event-ID" => last_event_id } : nil

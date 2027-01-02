@@ -255,6 +255,21 @@ List webhook deliveries
 ```ruby
 client.agents.list_webhook_deliveries(agent_id, workspace_id: nil, cursor: nil, limit: nil, objective_id: nil, event_type: nil, labels: nil) # => Cadenya::Page of Cadenya::Types::WebhookDelivery
 ```
+Add a shared memory layer assignment
+
+```ruby
+client.agents.add_memory_layer_assignment(agent_id, memory_layer_id:, access:, workspace_id: nil) # => Cadenya::Types::Agent
+```
+Remove a shared memory layer assignment
+
+```ruby
+client.agents.remove_memory_layer_assignment(agent_id, memory_layer_id:, workspace_id: nil) # => Cadenya::Types::Agent
+```
+Update a shared memory layer assignment
+
+```ruby
+client.agents.update_memory_layer_assignment(agent_id, memory_layer_id:, access:, workspace_id: nil) # => Cadenya::Types::Agent
+```
 Get an agent by ID
 
 ```ruby
@@ -529,7 +544,7 @@ client.models.swap_on_variations(workspace_id: nil, model_swaps: nil) # => nil
 List memory layers
 
 ```ruby
-client.memory_layers.list(workspace_id: nil, limit: nil, cursor: nil, prefix: nil, query: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::MemoryLayer
+client.memory_layers.list(workspace_id: nil, scope: nil, limit: nil, cursor: nil, prefix: nil, query: nil, agent_id: nil, episodic_key_prefix: nil, labels: nil, tenant_id: nil, subject_id: nil, sort_order: nil, include_info: nil) # => Cadenya::Page of Cadenya::Types::MemoryLayer
 ```
 Create a new memory layer
 
@@ -572,12 +587,12 @@ client.memory_layers.entries.retrieve(memory_layer_id, id, workspace_id: nil) # 
 Delete a memory entry
 
 ```ruby
-client.memory_layers.entries.delete(memory_layer_id, id, workspace_id: nil) # => nil
+client.memory_layers.entries.delete(memory_layer_id, id, workspace_id: nil, expected_revision: nil) # => nil
 ```
 Update a memory entry
 
 ```ruby
-client.memory_layers.entries.update(memory_layer_id, id, workspace_id: nil, metadata: nil, spec: nil, update_mask: nil) # => Cadenya::Types::MemoryEntryDetail
+client.memory_layers.entries.update(memory_layer_id, id, workspace_id: nil, metadata: nil, spec: nil, update_mask: nil, expected_revision: nil) # => Cadenya::Types::MemoryEntryDetail
 ```
 
 ## client.objectives
@@ -590,7 +605,7 @@ client.objectives.list(workspace_id: nil, limit: nil, cursor: nil, agent_id: nil
 Create a new objective
 
 ```ruby
-client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil) # => Cadenya::Types::Objective
+client.objectives.create(agent_id:, workspace_id: nil, variation_id: nil, metadata: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil) # => Cadenya::Types::Objective
 ```
 Get an objective by ID
 
@@ -626,6 +641,11 @@ List objective events
 
 ```ruby
 client.objectives.list_events(objective_id, workspace_id: nil, limit: nil, cursor: nil, sort_order: nil, include_info: nil, window_id: nil, since_event_id: nil, labels: nil, judgement_feedback_id: nil) # => Cadenya::Page of Cadenya::Types::ObjectiveEvent
+```
+Get an objective event attachment
+
+```ruby
+client.objectives.retrieve_event_attachment(objective_id, event_id, attachment_id, workspace_id: nil) # => Cadenya::Types::GetObjectiveEventAttachmentResponse
 ```
 Stream objective events
 
@@ -705,7 +725,7 @@ client.objectives.compact(objective_id, workspace_id: nil, compaction_config: ni
 Continue an objective
 
 ```ruby
-client.objectives.continue(objective_id, message:, workspace_id: nil, enqueue: nil) # => Cadenya::Types::ContinueObjectiveResponse
+client.objectives.continue(objective_id, message:, workspace_id: nil, enqueue: nil, attachments: nil) # => Cadenya::Types::ContinueObjectiveResponse
 ```
 Interrupt an objective
 
@@ -715,7 +735,7 @@ client.objectives.interrupt(objective_id, workspace_id: nil) # => Cadenya::Types
 Create an objective and stream its events
 
 ```ruby
-client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
+client.objectives.create_and_stream(agent_id:, metadata:, workspace_id: nil, variation_id: nil, system_prompt_data: nil, first_user_message: nil, secrets: nil, memory_cascade: nil, first_user_message_data: nil, episodic_memory: nil, tenant: nil, subject: nil, pinned_parameters: nil, client_tools: nil, system_prompt: nil, sub_agent_inheritance: nil, tracing_context: nil, attachments: nil, include_deltas: nil, last_event_id: nil) # => Cadenya::Stream
 ```
 
 ## client.revisions

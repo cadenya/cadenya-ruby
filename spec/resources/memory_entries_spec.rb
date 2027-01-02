@@ -64,7 +64,7 @@ RSpec.describe "client.memory_layers.entries" do
   describe "#delete" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("MemoryService_DeleteMemoryEntry") do
-        result = client.memory_layers.entries.delete("sample", "sample", workspace_id: "sample")
+        result = client.memory_layers.entries.delete("sample", "sample", workspace_id: "sample", expected_revision: "sample")
         expect(result).to be_nil
       end
     end
@@ -72,8 +72,9 @@ RSpec.describe "client.memory_layers.entries" do
     context "when workspace_id falls back to the client default" do
       it "resolves the client-level value" do
         stub = stub_request(:delete, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/memory_layers/sample/entries/sample")
+          .with(query: hash_including({}))
           .to_return(status: 204, body: "")
-        client.memory_layers.entries.delete("sample", "sample")
+        client.memory_layers.entries.delete("sample", "sample", expected_revision: "sample")
         expect(stub).to have_been_requested
       end
     end
@@ -82,7 +83,7 @@ RSpec.describe "client.memory_layers.entries" do
   describe "#update" do
     it "sends the golden request and decodes the response" do
       VCR.use_cassette("MemoryService_UpdateMemoryEntry") do
-        result = client.memory_layers.entries.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample")
+        result = client.memory_layers.entries.update("sample", "sample", workspace_id: "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample", expected_revision: "sample")
         expect(result).to be_a(Cadenya::Types::MemoryEntryDetail)
       end
     end
@@ -91,7 +92,7 @@ RSpec.describe "client.memory_layers.entries" do
       it "resolves the client-level value" do
         stub = stub_request(:patch, "#{SPEC_BASE_URL}/v1/workspaces/default_workspace_id/memory_layers/sample/entries/sample")
           .to_return(status: 200, body: "{\"content\":\"sample\",\"info\":{},\"metadata\":{\"accountId\":\"sample\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"externalId\":\"sample\",\"id\":\"sample\",\"labels\":{},\"name\":\"sample\",\"profileId\":\"sample\",\"workspaceId\":\"sample\"},\"spec\":{\"description\":\"sample\",\"key\":\"sample\"}}", headers: { "Content-Type" => "application/json" })
-        client.memory_layers.entries.update("sample", "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample")
+        client.memory_layers.entries.update("sample", "sample", metadata: {"name" => "sample"}, spec: {}, update_mask: "sample", expected_revision: "sample")
         expect(stub).to have_been_requested
       end
     end
